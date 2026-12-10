@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ものとその重さ</title>
+<style>
+:root{
+  --bg:#FFF8E8; --ink:#2A2A2A; --sub:#6B6257;
+  --orange:#E8731A; --blue:#2C6FC2; --red:#D23A44; --green:#22874A;
+  --font:"UD Digi Kyokasho NK-B","UD デジタル 教科書体 NK-B","UD Digi Kyokasho N-B","UD デジタル 教科書体 N-B","BIZ UDPGothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#1d1d1d;font-family:var(--font);color:var(--ink);user-select:none;-webkit-user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;overflow:hidden}
+.slide{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;padding:50px 80px 70px;overflow:hidden}
+.slide.on{display:flex}
+.slide>*{position:relative;z-index:1}
+ruby rt{font-size:.42em;color:var(--sub);font-family:var(--font)}
+.ico{display:inline-block;object-fit:contain;vertical-align:middle;flex:none;pointer-events:none}
+
+h1{font-size:150px;margin-top:40px;letter-spacing:.06em}
+h2{font-size:76px;margin-bottom:20px;line-height:1.5}
+.lead{font-size:46px;line-height:1.9;text-align:center}
+.keys{position:absolute;bottom:60px;font-size:26px;color:var(--sub)}
+
+[data-s]{opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .35s,transform .35s,visibility .35s}
+[data-s].show{opacity:1;visibility:visible;transform:none}
+[data-h].gone{display:none}
+
+/* title */
+.title{justify-content:center}
+.title .ico-row{display:flex;align-items:center;justify-content:center;gap:28px}
+.title .ico-row .ico{width:140px;height:140px}
+.title .lead{font-size:52px;margin-top:20px;color:var(--blue)}
+
+/* heavy / light */
+.two{display:flex;gap:60px;margin-top:30px}
+.card{width:620px;height:400px;border-radius:30px;border:6px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:#fff}
+.card.heavy{border-color:var(--red)} .card.light{border-color:var(--blue)}
+.card .ct{font-size:72px}
+.card .ico-row{display:flex;align-items:center;justify-content:center;gap:24px}
+.card .ico-row .ico{width:155px;height:155px}
+
+/* kg */
+.kgbig{font-size:220px;color:var(--red);line-height:1.1;font-family:"Segoe UI",Arial,sans-serif;font-weight:700}
+.kgbig span{font-family:var(--font);font-size:70px;color:var(--ink);font-weight:normal;margin-left:30px}
+.milk{display:flex;align-items:center;gap:50px;margin-top:30px;font-size:52px;line-height:1.8}
+.cartons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1300px;margin-top:20px}
+
+/* number grid */
+.num{display:flex;align-items:flex-end;gap:12px}
+.grp{display:flex;flex-direction:column;align-items:center}
+.unit{font-size:max(20px,calc(var(--b)*.5));white-space:nowrap;line-height:1.7;min-height:1.7em}
+.cells{display:flex;border:3px solid var(--ink);background:#fff}
+.cell{width:var(--b);height:calc(var(--b)*1.25);display:flex;align-items:center;justify-content:center;font-size:calc(var(--b)*.82);border-left:1px solid #b9b0a0;font-family:"Segoe UI",Arial,sans-serif;font-weight:700}
+.cell:first-child{border-left:none}
+.cell.blank{background:#F1E9D6}
+.kgcell{font-size:max(22px,calc(var(--b)*.7));padding-bottom:calc(var(--b)*.2);font-family:"Segoe UI",Arial,sans-serif;font-weight:700}
+.show .cell:not(.blank){animation:pop .35s both;animation-delay:var(--d)}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* item slide */
+.item .head{display:flex;align-items:center;gap:44px;width:100%}
+.bigicon{width:196px;height:196px;display:flex;align-items:center;justify-content:center;line-height:1;flex:none}
+.item .no{font-size:34px;color:var(--orange)}
+.item h2{font-size:92px;margin:0;line-height:1.35}
+.item .sub{font-size:38px;color:var(--sub);line-height:1.7}
+.ask{margin-top:90px;font-size:80px;color:var(--blue);line-height:1.7}
+.answer{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.read{font-size:100px;color:var(--red);line-height:1.5}
+.read .kg{font-size:64px;margin-left:14px}
+.badges{display:flex;gap:40px;font-size:32px;align-items:center}
+.badge{background:var(--orange);color:#fff;border-radius:40px;padding:4px 26px}
+.badge b{font-size:44px}
+.hint{color:var(--sub)}
+.cmp{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cmptext{font-size:52px;color:var(--green);line-height:1.6}
+.icons{display:flex;flex-wrap:wrap;justify-content:center;max-width:1350px;gap:3px;line-height:1}
+.cmpbig{display:flex;align-items:center;gap:24px;font-size:72px}
+
+/* space theme */
+.space{background:#0E1633;color:#F3F0E6}
+.space::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.75;
+  background-image:
+   radial-gradient(2px 2px at 7% 12%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 18% 76%,#fff 50%,transparent 51%),
+   radial-gradient(3px 3px at 27% 33%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 41% 88%,#fff 50%,transparent 51%),
+   radial-gradient(2px 2px at 52% 9%,#fff 50%,transparent 51%),radial-gradient(3px 3px at 63% 62%,#fff 50%,transparent 51%),
+   radial-gradient(2px 2px at 74% 24%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 86% 80%,#fff 50%,transparent 51%),
+   radial-gradient(3px 3px at 94% 40%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 3% 55%,#fff 50%,transparent 51%),
+   radial-gradient(2px 2px at 35% 60%,#cfd8ff 50%,transparent 51%),radial-gradient(2px 2px at 80% 5%,#cfd8ff 50%,transparent 51%),
+   radial-gradient(2px 2px at 58% 95%,#cfd8ff 50%,transparent 51%),radial-gradient(2px 2px at 12% 95%,#cfd8ff 50%,transparent 51%);}
+.space rt,.space .sub,.space .hint{color:#AEB8DA}
+.space .cells{border-color:#C9D2F0;background:#1B2650}
+.space .cell{border-left-color:#3A4A80;color:#fff}
+.space .cell.blank{background:#141D40}
+.space .read{color:#FFC94D}
+.space .ask{color:#86C8FF}
+.space .cmptext{color:#8EE0A6}
+.space .no{color:#FFB36B}
+
+/* staircase */
+.stairs{width:100%;display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.srow{display:flex;align-items:center;height:41px}
+.slabel{width:330px;display:flex;align-items:center;gap:10px;font-size:26px;white-space:nowrap;flex:none}
+.slabel .ic{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.sbar{height:28px;border-radius:0 8px 8px 0;flex:none;transform-origin:left center}
+.show .sbar{animation:grow .6s both;animation-delay:var(--d)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.sval{font-size:24px;margin-left:12px;white-space:nowrap}
+.stairs rt{font-size:.5em}
+
+/* big number names */
+.bns{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;width:100%;margin-top:10px}
+.bn{background:#fff;border:4px solid #E3D3B0;border-radius:22px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.bn .k{line-height:1.6;font-family:var(--font),"Yu Gothic","MS Mincho","SimSun-ExtB",serif}
+.bn .z{font-size:26px;color:var(--orange)}
+.bns .bn:nth-child(n+14){border-color:#F0A35E}
+
+/* feedback */
+.fb{display:flex;gap:40px;margin-top:30px}
+.fbc{width:440px;height:420px;background:#fff;border:6px solid var(--green);border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px;text-align:center}
+.fbc .t{font-size:60px;line-height:1.6}
+.fbc .fb-ico{width:116px;height:116px}
+.fbc .d{font-size:32px;color:var(--sub);line-height:1.6}
+
+/* chrome */
+#pg{position:absolute;right:26px;bottom:18px;font-size:22px;color:#999;z-index:5;font-family:"Segoe UI",Arial,sans-serif}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:var(--orange);z-index:5;transition:width .3s}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide title">
+  <div class="ico-row">
+    <img class="ico" src="img/scale.png" alt="はかり">
+    <img class="ico" src="img/elephant.png" alt="アフリカゾウ">
+    <img class="ico" src="img/blue_whale.png" alt="シロナガスクジラ">
+    <img class="ico" src="img/fuji.png" alt="富士山">
+    <img class="ico" src="img/earth.png" alt="地球">
+    <img class="ico" src="img/sun.png" alt="太陽">
+  </div>
+  <h1>ものとその重{おも}さ</h1>
+  <p class="lead">いろいろな ものの 重{おも}さを しらべよう</p>
+  <p class="keys">→ ・ スペース ・ クリックで すすむ　／　← ・ 右{みぎ}クリックで もどる　／　F で ぜんがめん</p>
+</section>
+
+<section class="slide">
+  <h2>重{おも}たいもの・軽{かる}いもの</h2>
+  <p class="lead">しっている「重{おも}たいもの」と「軽{かる}いもの」を<br>ワークシートに 書{か}こう</p>
+  <div class="two">
+    <div class="card heavy"><div class="ct">重{おも}たいもの</div><div class="ico-row" data-s="1"><img class="ico" src="img/car.png" alt="くるま"><img class="ico" src="img/elephant.png" alt="ぞう"><img class="ico" src="img/rock.png" alt="いわ"></div></div>
+    <div class="card light"><div class="ct">軽{かる}いもの</div><div class="ico-row" data-s="1"><img class="ico" src="img/feather.png" alt="はね"><img class="ico" src="img/balloon.png" alt="ふうせん"><img class="ico" src="img/leaf.png" alt="はっぱ"></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>重{おも}さの たんい</h2>
+  <div class="kgbig">kg<span>キログラム</span></div>
+  <div class="milk" data-s="1">
+    <span class="carton" data-size="195"></span>
+    <div>1L(リットル)の 牛乳{ぎゅうにゅう}パック 1本{ぽん}で<br><b style="color:var(--red);font-size:80px">やく 1kg</b></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>わたしの 重{おも}さ</h2>
+  <p class="lead">ワークシートの「わたし」の ところに<br>じぶんの 重{おも}さを 書{か}こう</p>
+  <div data-s="1" style="display:flex;flex-direction:column;align-items:center;margin-top:20px">
+    <p class="lead">1・2年生{ねんせい}は だいたい <b style="color:var(--red);font-size:72px">20kg</b> くらい</p>
+    <p class="lead" style="color:var(--green)">牛乳{ぎゅうにゅう}パック 20本{ぽん}ぶん</p>
+    <div class="cartons" id="cartons20"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>ワークシートの 書{か}きかた</h2>
+  <p class="lead">数字{すうじ}は 右{みぎ}から じゅんばんに、1マスに 1つずつ 書{か}く</p>
+  <div class="show" style="margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:10px">
+    <div style="font-size:40px">れい：おすもうさん 160kg</div>
+    <div class="gridslot" data-digits="160"></div>
+  </div>
+  <div data-s="1" style="margin-top:40px;display:flex;flex-direction:column;align-items:center;gap:10px">
+    <div style="font-size:40px">4マスごとに 万{まん}・億{おく}・兆{ちょう}… と よびかたが かわる</div>
+    <div class="gridslot" data-digits="10000"></div>
+    <div style="font-size:44px;color:var(--red)">1万{まん}</div>
+  </div>
+</section>
+
+<!-- ITEMS: generated -->
+<div id="itemsAnchor"></div>
+
+<section class="slide">
+  <h2 style="font-size:62px;margin-bottom:0">重{おも}さの かいだん</h2>
+  <p style="font-size:30px;color:var(--sub)">ワークシートと おなじ かたちに なったかな</p>
+  <div class="stairs show" id="stairs"></div>
+</section>
+
+<section class="slide">
+  <h2>大{おお}きな 数{かず}の なまえ</h2>
+  <p style="font-size:34px;color:var(--sub)">1の あとに 0が いくつ ならぶかな</p>
+  <div class="bns show" id="bns"></div>
+</section>
+
+<section class="slide">
+  <h2>ふりかえり</h2>
+  <p class="lead">ワークシートの 1まいめに 書{か}こう</p>
+  <div class="fb">
+    <div class="fbc"><img class="ico fb-ico" src="img/happy.png" alt="たのしかった"><div class="t">楽{たの}しかった？</div><div class="d">5つの なかから<br>ひとつ えらぼう</div></div>
+    <div class="fbc"><img class="ico fb-ico" src="img/bulb.png" alt="わかった"><div class="t">わかった？</div><div class="d">5つの なかから<br>ひとつ えらぼう</div></div>
+    <div class="fbc"><img class="ico fb-ico" src="img/pencil.png" alt="かんそう"><div class="t">感想{かんそう}</div><div class="d">おどろいたこと<br>ふしぎに おもったこと</div></div>
+  </div>
+</section>
+
+<div id="bar"></div>
+<div id="pg"></div>
+</div>
+
+<script>
+// 値はワークシート(ものとその重さ5.doc)の表の値。m=先頭の数字、d=けた数
+const ITEMS=[
+ {name:"おすもうさん",icon:"sumo",sub:"力{ちから}もちの おすもうさん",m:"160",d:3,
+  cmp:{icon:"child",n:8,text:"20kgの 子{こ}ども 8人{にん}ぶん"}},
+ {name:"クジラの 赤{あか}ちゃん",icon:"baby_whale",sub:"うまれたばかりの クジラの 赤{あか}ちゃん",m:"2000",d:4,
+  cmp:{icon:"child",n:100,text:"20kgの 子{こ}ども 100人{にん}ぶん"}},
+ {name:"アフリカゾウ",icon:"elephant",sub:"りくで いちばん 大{おお}きな どうぶつ",m:"7500",d:4,
+  cmp:{icon:"baby_whale",n:4,text:"クジラの 赤{あか}ちゃん やく 4ひきぶん"}},
+ {name:"ティラノサウルス",icon:"trex",sub:"肉{にく}を 食{た}べる 大{おお}きな きょうりゅう",m:"9000",d:4,
+  cmp:{icon:"elephant",n:1,text:"アフリカゾウより すこし 重{おも}い"}},
+ {name:"巨大恐竜{きょだいきょうりゅう}",icon:"sauropod",sub:"首{くび}の ながい とても 大{おお}きな きょうりゅう",m:"77000",d:5,
+  cmp:{icon:"elephant",n:10,text:"アフリカゾウ やく 10頭{とう}ぶん"}},
+ {name:"シロナガスクジラ",icon:"blue_whale",sub:"せかいで いちばん 大{おお}きな どうぶつ",m:"190000",d:6,
+  cmp:{icon:"elephant",n:25,text:"アフリカゾウ やく 25頭{とう}ぶん"}},
+ {name:"メタセコイア",icon:"sequoia",sub:"せかいで いちばん 大{おお}きな 木{き}",m:"1900000",d:7,
+  cmp:{icon:"blue_whale",n:10,text:"シロナガスクジラ 10ぴきぶん"}},
+ {name:"あべのハルカス",icon:"harukas",sub:"大阪{おおさか}の 高{たか}い ビル(300m)",m:"285",d:9,
+  cmp:{icon:"sequoia",n:150,text:"メタセコイア 150本{ぼん}ぶん"}},
+ {name:"富士山{ふじさん}",icon:"fuji",sub:"日本{にほん}で いちばん 高{たか}い 山{やま}",m:"115",d:16,
+  cmp:{icon:"harukas",n:0,text:"あべのハルカス やく 400万{まん}こぶん"}},
+ {name:"月{つき}",icon:"moon",sub:"よるの そらに 見{み}える 月{つき}",m:"73458",d:23,space:true,
+  cmp:{icon:"fuji",n:0,text:"富士山{ふじさん} やく 6400万{まん}こぶん"}},
+ {name:"地球{ちきゅう}",icon:"earth",sub:"わたしたちが すんでいる 星{ほし}",m:"5972",d:25,space:true,
+  cmp:{icon:"moon",n:81,text:"月{つき} やく 81こぶん"}},
+ {name:"木星{もくせい}",icon:"jupiter",sub:"太陽{たいよう}の まわりで いちばん 大{おお}きな わくせい",m:"1898",d:28,space:true,
+  cmp:{icon:"earth",n:320,text:"地球{ちきゅう} やく 320こぶん"}},
+ {name:"太陽{たいよう}",icon:"sun",sub:"ひるまの そらを てらす 星{ほし}",m:"1989",d:31,space:true,
+  cmp:{icon:"jupiter",n:0,text:"木星{もくせい} やく 1000こぶん"}},
+ {name:"銀河系{ぎんがけい}",icon:"galaxy",sub:"太陽{たいよう}のような 星{ほし}が たくさん あつまったもの",m:"16",d:43,space:true,
+  cmp:{icon:"sun",n:0,text:"太陽{たいよう} やく 8000億{おく}こぶん"}},
+ {name:"宇宙中{うちゅうじゅう}の 星{ほし}",icon:"universe",sub:"うちゅうに ある ぜんぶの 星{ほし}",m:"3",d:53,space:true,
+  cmp:{icon:"galaxy",n:0,text:"銀河系{ぎんがけい} やく 190億{おく}こぶん"}},
+];
+
+// 読みはワークシートのふりがなに合わせる
+const UNITS=[["",""],["万","まん"],["億","おく"],["兆","ちょう"],["京","きょう"],["垓","かい"],["𥝱","じょ"],["穣","じょう"],["溝","こう"],["澗","かん"],["正","せい"],["載","さい"],["極","ごく"],["恒河沙","ごうがしゃ"]];
+const BIG=[["千","せん",3],["万","まん",4],["億","おく",8],["兆","ちょう",12],["京","きょう",16],["垓","かい",20],["𥝱","じょ",24],["穣","じょう",28],["溝","こう",32],["澗","かん",36],["正","せい",40],["載","さい",44],["極","ごく",48],["恒河沙","ごうがしゃ",52],["阿僧祇","あそうぎ",56],["那由他","なゆた",60],["不可思議","ふかしぎ",64],["無量大数","むりょうたいすう",68]];
+
+const R=s=>s.replace(/([\p{Script=Han}々]+)\{([^}]+)\}/gu,"<ruby>$1<rt>$2</rt></ruby>");
+const digitsOf=it=>it.m+"0".repeat(it.d-it.m.length);
+const groupsOf=ds=>{const g=[];for(let e=ds.length;e>0;e-=4)g.unshift(ds.slice(Math.max(0,e-4),e));return g;};
+const unitLabel=u=>u?UNITS[u][0]+"{"+UNITS[u][1]+"}":"";
+
+function reading(ds){
+  const g=groupsOf(ds),n=g.length;let s="";
+  g.forEach((x,i)=>{const v=parseInt(x,10);if(v>0)s+=v+unitLabel(n-1-i);});
+  return s;
+}
+function gridHTML(ds){
+  const g=groupsOf(ds),n=g.length,cols=n*4;
+  const b=Math.min(64,Math.floor((1380-(n-1)*12)/cols));
+  const step=Math.min(70,1500/ds.length);
+  let idx=ds.length,h=`<div class="num" style="--b:${b}px">`;
+  g.forEach((x,i)=>{
+    h+=`<div class="grp"><div class="unit">${unitLabel(n-1-i)||"&nbsp;"}</div><div class="cells">`;
+    for(let k=x.length;k<4;k++)h+=`<span class="cell blank"></span>`;
+    for(const c of x){idx--;h+=`<span class="cell" style="--d:${Math.round(idx*step)}ms">${c}</span>`;}
+    h+=`</div></div>`;
+  });
+  return h+`<div class="kgcell">kg</div></div>`;
+}
+function icon(k,sz){
+  return `<img class="ico" src="img/${k}.png" alt="" style="width:${sz}px;height:${sz}px">`;
+}
+function iconsHTML(k,n){
+  const sz=n<=10?88:n<=30?58:n<=100?36:n<=160?29:19;
+  return `<div class="icons">`+Array.from({length:n},()=>icon(k,sz)).join("")+`</div>`;
+}
+function itemSlide(it,i){
+  const ds=digitsOf(it),zeros=[...ds].filter(c=>c==="0").length;
+  const c=it.cmp;
+  const cmp=c.n>0?`<div class="cmptext">${c.text}</div>${iconsHTML(c.icon,c.n)}`
+                 :`<div class="cmpbig">${icon(c.icon,108)}<span class="cmptext">${c.text}</span></div>`;
+  return `<section class="slide item${it.space?" space":""}">
+  <div class="head"><div class="bigicon">${icon(it.icon,196)}</div>
+    <div><div class="no">その${i+1}</div><h2>${it.name}</h2><div class="sub">${it.sub}</div></div></div>
+  <div class="ask" data-h="1">なんkgかな？ よそうしよう</div>
+  <div class="answer" data-s="1">${gridHTML(ds)}
+    <div class="read">${reading(ds)}<span class="kg">kg</span></div>
+    <div class="badges"><span class="badge">0が <b>${zeros}</b>こ</span><span class="hint">ワークシートは ${ds.length}ばんの マスから 書{か}く</span></div>
+  </div>
+  <div class="cmp" data-s="2">${cmp}</div>
+</section>`;
+}
+
+const stage=document.getElementById("stage");
+document.getElementById("itemsAnchor").outerHTML=ITEMS.map(itemSlide).join("");
+document.querySelectorAll(".gridslot").forEach(e=>e.innerHTML=gridHTML(e.dataset.digits));
+document.querySelectorAll(".carton").forEach(e=>e.innerHTML=icon("milk",+e.dataset.size));
+document.getElementById("cartons20").innerHTML=Array.from({length:20},()=>icon("milk",86)).join("");
+
+// 重さのかいだん
+const ROWS=[{name:"わたし",icon:"child",m:"20",d:2},...ITEMS];
+const COLORS=["#F2A33A","#EE7A1F","#E05A3A","#D23A44","#B8357A","#8A3FA6","#5B4BB8","#2C6FC2","#1E8FB3","#22A08A","#2E9D58","#7BA82E"];
+document.getElementById("stairs").innerHTML=ROWS.map((r,i)=>{
+  const ds=digitsOf(r),w=Math.round(ds.length/53*880);
+  return `<div class="srow"><div class="slabel"><span class="ic">${icon(r.icon,38)}</span><span>${r.name}</span></div>
+  <div class="sbar" style="width:${w}px;background:${COLORS[i%COLORS.length]};--d:${i*70}ms"></div>
+  <div class="sval">${reading(ds)}kg</div></div>`;
+}).join("");
+
+// 大きな数のなまえ
+document.getElementById("bns").innerHTML=BIG.map(([k,y,z])=>{
+  const fs=k==="𥝱"?100:k.length===1?84:k.length===3?58:48;
+  return `<div class="bn"><div class="k" style="font-size:${fs}px">${k}{${y}}</div><div class="z">0が ${z}こ</div></div>`;
+}).join("");
+
+stage.innerHTML=R(stage.innerHTML);
+
+// ナビゲーション
+const slides=[...stage.querySelectorAll(".slide")];
+const pg=document.getElementById("pg"),bar=document.getElementById("bar");
+const maxStep=s=>Math.max(0,...[...s.querySelectorAll("[data-s]")].map(e=>+e.dataset.s));
+let cur=0,st=0;
+(()=>{const m=location.hash.match(/^#(\d+)(?:\.(\d+))?/);if(m){cur=Math.min(slides.length-1,Math.max(0,+m[1]-1));st=Math.min(maxStep(slides[cur]),+(m[2]||0));}})();
+function render(){
+  slides.forEach((s,i)=>s.classList.toggle("on",i===cur));
+  const s=slides[cur];
+  s.querySelectorAll("[data-s]").forEach(e=>e.classList.toggle("show",+e.dataset.s<=st));
+  s.querySelectorAll("[data-h]").forEach(e=>e.classList.toggle("gone",st>=+e.dataset.h));
+  pg.textContent=(cur+1)+" / "+slides.length;
+  bar.style.width=((cur+1)/slides.length*100)+"%";
+  history.replaceState(null,"","#"+(cur+1)+"."+st);
+}
+function next(){if(st<maxStep(slides[cur]))st++;else if(cur<slides.length-1){cur++;st=0;}render();}
+function prev(){if(st>0)st--;else if(cur>0){cur--;st=maxStep(slides[cur]);}render();}
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+addEventListener("resize",fit);
+document.addEventListener("keydown",e=>{
+  if(["ArrowRight","ArrowDown"," ","PageDown","Enter"].includes(e.key)){e.preventDefault();next();}
+  else if(["ArrowLeft","ArrowUp","PageUp","Backspace"].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==="Home"){cur=0;st=0;render();}
+  else if(e.key==="End"){cur=slides.length-1;st=0;render();}
+  else if(e.key==="f"||e.key==="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+document.addEventListener("click",next);
+document.addEventListener("contextmenu",e=>{e.preventDefault();prev();});
+fit();render();
+</script>
+</body>
+</html>

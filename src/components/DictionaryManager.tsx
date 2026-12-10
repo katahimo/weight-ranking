@@ -1,0 +1,729 @@
+import React, { useMemo, useState } from 'react';
+import {
+  BookOpen,
+  Edit3,
+  ExternalLink,
+  Play,
+  Plus,
+  RotateCcw,
+  Search,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { CATEGORY_LABELS } from '../data/defaultItems';
+import type { ItemCategory, WeightItem, WeightValue } from '../types';
+import {
+  buildGoogleAiSearchUrl,
+  compareWeights,
+  formatWeightCompactPlain,
+  normalizeJapaneseQuery,
+  normalizeWeightFromNumber,
+  stripRuby,
+} from '../utils/weightMath';
+import { NumberGrid } from './NumberGrid';
+import { RubyText } from './RubyText';
+
+interface DictionaryManagerProps {
+  items: WeightItem[];
+  onSaveItem: (item: WeightItem) => void;
+  onDeleteItem: (id: string) => void;
+  onResetDefaults: () => void;
+  onSendToStage: (item: WeightItem) => void;
+}
+
+const EMOJI_PRESETS = [
+  '🍎', '🥛', '🎒', '🧒', '🐶', '🐱', '🐘', '🐋', '🦖', '🚗',
+  '🚒', '🚄', '✈️', '🚢', '🗼', '🏫', '🗻', '🌕', '🌍', '☀️',
+  '🌌', '⚽', '🎹', '🍉', '🐜', '🚀', '🤖', '📦',
+];
+
+interface EditorFormState {
+  id: string;
+  name: string;
+  aliasesText: string;
+  sub: string;
+  emoji: string;
+  category: ItemCategory;
+  weightInputMode: 'simple' | 'large';
+  simpleKg: string;
+  mantissa: string;
+  digits: string;
+  space: boolean;
+  comparisonText: string;
+  source: string;
+  sourceUrl: string;
+  isEstimated: boolean;
+}
+
+function itemToForm(item: WeightItem): EditorFormState {
+  const isLarge =
+    item.weight.mode === 'integer' && (item.weight.digits ?? 1) >= 8;
+  let simpleKg = '1';
+  if (item.weight.mode === 'decimal') {
+    simpleKg = String(item.weight.decimalKg ?? 1);
+  } else if (!isLarge) {
+    const m = item.weight.mantissa ?? '1';
+    const d = Math.max(m.length, item.weight.digits ?? m.length);
+    simpleKg = m + '0'.repeat(d - m.length);
+  }
+  return {
+    id: item.id,
+    name: item.name,
+    aliasesText: item.aliases.join(', '),
+    sub: item.sub,
+    emoji: item.emoji,
+    category: item.category,
+    weightInputMode: isLarge ? 'large' : 'simple',
+    simpleKg,
+    mantissa: item.weight.mantissa ?? '1',
+    digits: String(item.weight.digits ?? 9),
+    space: Boolean(item.space),
+    comparisonText: item.comparisonText ?? '',
+    source: item.source,
+    sourceUrl: item.sourceUrl ?? '',
+    isEstimated: item.isEstimated,
+  };
+}
+
+function createEmptyForm(): EditorFormState {
+  return {
+    id: `custom-${Date.now()}`,
+    name: '',
+    aliasesText: '',
+    sub: '',
+    emoji: '📦',
+    category: 'everyday',
+    weightInputMode: 'simple',
+    simpleKg: '10',
+    mantissa: '1',
+    digits: '10',
+    space: false,
+    comparisonText: '',
+    source: '先生・クラスで登録',
+    sourceUrl: '',
+    isEstimated: false,
+  };
+}
+
+function buildWeightFromForm(form: EditorFormState): WeightValue {
+  if (form.weightInputMode === 'large') {
+    const cleanM = form.mantissa.replace(/[^0-9]/g, '').replace(/^0+/, '') || '1';
+    const parsedD = parseInt(form.digits, 10);
+    const digits = Math.max(cleanM.length, Math.min(72, Number.isFinite(parsedD) ? parsedD : cleanM.length));
+    return { mode: 'integer', mantissa: cleanM, digits };
+  }
+  const num = parseFloat(form.simpleKg);
+  if (!Number.isFinite(num) || num <= 0) {
+    return { mode: 'integer', mantissa: '1', digits: 1 };
+  }
+  return normalizeWeightFromNumber(num);
+}
+
+export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
+  items,
+  onSaveItem,
+  onDeleteItem,
+  onResetDefaults,
+  onSendToStage,
+}) => {
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [editingForm, setEditingForm] = useState<EditorFormState | null>(null);
+  const [isNew, setIsNew] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+
+  const filteredItems = useMemo(() => {
+    const norm = normalizeJapaneseQuery(search);
+    return [...items]
+      .filter((item) => {
+        if (categoryFilter !== 'all' && item.category !== categoryFilter) {
+          return false;
+        }
+        if (!norm) return true;
+        const fields = [item.plainName, item.source, ...item.aliases];
+        return fields.some((f) => normalizeJapaneseQuery(f).includes(norm));
+      })
+      .sort((a, b) => compareWeights(a.weight, b.weight));
+  }, [items, search, categoryFilter]);
+
+  const previewWeight = useMemo(() => {
+    if (!editingForm) return null;
+    return buildWeightFromForm(editingForm);
+  }, [editingForm]);
+
+  const openAdd = () => {
+    setFormError(null);
+    setIsNew(true);
+    setEditingForm(createEmptyForm());
+  };
+
+  const openEdit = (item: WeightItem) => {
+    setFormError(null);
+    setIsNew(false);
+    setEditingForm(itemToForm(item));
+  };
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingForm) return;
+    const trimmedName = editingForm.name.trim();
+    if (!trimmedName) {
+      setFormError('なまえを にゅうりょく してください。');
+      return;
+    }
+    const plainName = stripRuby(trimmedName);
+    const weight = buildWeightFromForm(editingForm);
+    const aliases = editingForm.aliasesText
+      .split(/[,、，\n]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const saved: WeightItem = {
+      id: editingForm.id,
+      name: trimmedName,
+      plainName,
+      aliases,
+      sub: editingForm.sub.trim() || `${trimmedName}の 重{おも}さ`,
+      emoji: editingForm.emoji.trim() || '📦',
+      category: editingForm.category,
+      weight,
+      space: editingForm.space,
+      comparisonText: editingForm.comparisonText.trim() || undefined,
+      source: editingForm.source.trim() || '先生・クラスで登録',
+      sourceUrl: /^https?:\/\//i.test(editingForm.sourceUrl.trim())
+        ? editingForm.sourceUrl.trim()
+        : undefined,
+      isEstimated: editingForm.isEstimated,
+      isCustom: true,
+    };
+
+    onSaveItem(saved);
+    setEditingForm(null);
+  };
+
+  return (
+    <section className="space-y-6">
+      {/* Top Action & Filter Bar */}
+      <div className="bg-white border-2 border-[#E2D5B9] rounded-2xl p-5 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-extrabold text-[#2A2A2A]">
+              <RubyText text="保持{ほじ}データ（じしょ）の 閲覧{えつらん}・編集{へんしゅう}・追加{ついか}" />
+            </h2>
+            <p className="text-sm text-[#6B6257] mt-1">
+              とうろくされている {items.length}件のデータは、AI推定をつかわずに 出典つきで すぐ表示されます。
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {confirmReset ? (
+              <div className="flex items-center gap-2 bg-[#FDF0F0] border border-[#EBC2C5] rounded-xl px-3 py-2">
+                <span className="text-xs font-bold text-[#B22630]">初期データにもどしますか？</span>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="px-2.5 py-1 rounded-lg bg-white border border-[#DECFA8] text-xs font-bold cursor-pointer"
+                >
+                  やめる
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onResetDefaults();
+                    setConfirmReset(false);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#D23A44] text-white text-xs font-bold cursor-pointer"
+                >
+                  もどす
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmReset(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-[#DECFA8] text-sm font-bold text-[#6B6257] hover:text-[#2A2A2A] hover:border-[#BFA97E] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>初期データにもどす</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={openAdd}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#E8731A] hover:bg-[#D1610D] text-white text-sm font-extrabold transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" />
+              <span>あたらしく 追加</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Search + Category Segmented Filters */}
+        <div className="flex flex-col lg:flex-row gap-3">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-[#6B6257] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="なまえ・よみがな・出典で さがす…"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FFFBF2] border border-[#DECFA8] text-sm font-bold text-[#2A2A2A] focus:outline-none focus:border-[#E8731A]"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F3EAD5]">
+            <button
+              type="button"
+              onClick={() => setCategoryFilter('all')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                categoryFilter === 'all'
+                  ? 'bg-white text-[#2A2A2A] shadow-xs'
+                  : 'text-[#6B6257] hover:text-[#2A2A2A]'
+              }`}
+            >
+              すべて
+            </button>
+            {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setCategoryFilter(key)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  categoryFilter === key
+                    ? 'bg-white text-[#2A2A2A] shadow-xs'
+                    : 'text-[#6B6257] hover:text-[#2A2A2A]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Dictionary Table */}
+      <div className="bg-white border-2 border-[#E2D5B9] rounded-2xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#EDE3CC] bg-[#FFFBF2] text-xs font-bold text-[#6B6257]">
+                <th className="py-3.5 px-4">もの</th>
+                <th className="py-3.5 px-4">重さ (kg)</th>
+                <th className="py-3.5 px-4">カテゴリ</th>
+                <th className="py-3.5 px-4">出典 / 区分</th>
+                <th className="py-3.5 px-4 text-right">そうさ</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F0E6CE] text-sm">
+              {filteredItems.map((item) => (
+                <tr key={item.id} className="hover:bg-[#FFFDF7] transition-colors">
+                  <td className="py-3 px-4">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl shrink-0" aria-hidden="true">{item.emoji}</span>
+                      <div>
+                        <div className="font-bold text-[#2A2A2A] text-base">
+                          <RubyText text={item.name} />
+                        </div>
+                        {item.aliases.length > 0 && (
+                          <div className="text-xs text-[#8C8170] truncate max-w-[260px]">
+                            よびかた: {item.aliases.slice(0, 4).join(' / ')}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3 px-4 font-num font-extrabold text-[#D23A44] whitespace-nowrap">
+                    {formatWeightCompactPlain(item.weight)}
+                  </td>
+                  <td className="py-3 px-4 text-xs font-bold text-[#6B6257] whitespace-nowrap">
+                    {CATEGORY_LABELS[item.category] ?? item.category}
+                  </td>
+                  <td className="py-3 px-4 text-xs text-[#6B6257] max-w-[320px]">
+                    <div className="flex items-start gap-1.5">
+                      {item.isEstimated ? (
+                        <Sparkles className="w-3.5 h-3.5 text-[#2C6FC2] shrink-0 mt-0.5" />
+                      ) : (
+                        <BookOpen className="w-3.5 h-3.5 text-[#22874A] shrink-0 mt-0.5" />
+                      )}
+                      <div className="space-y-1 min-w-0">
+                        <div className="line-clamp-2">{item.source}</div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          {item.sourceUrl && /^https?:\/\//i.test(item.sourceUrl) && (
+                            <a
+                              href={item.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[#2C6FC2] hover:underline font-bold"
+                            >
+                              <span>出典URL</span>
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                            </a>
+                          )}
+                          <a
+                            href={buildGoogleAiSearchUrl(item.plainName)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[#22874A] hover:underline font-bold whitespace-nowrap"
+                          >
+                            <Search className="w-3 h-3 shrink-0" />
+                            <span>Google AI検索</span>
+                            <ExternalLink className="w-3 h-3 shrink-0" />
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3 px-4">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onSendToStage(item)}
+                        title="ランキングに追加して表示"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFF3DC] text-[#B8540A] hover:bg-[#FFE6BE] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        <span>表示</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEdit(item)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#DECFA8] text-[#2A2A2A] hover:border-[#2C6FC2] hover:text-[#2C6FC2] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>編集</span>
+                      </button>
+                      {deleteTargetId === item.id ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDeleteItem(item.id);
+                            setDeleteTargetId(null);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#D23A44] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                        >
+                          本当に削除
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTargetId(item.id)}
+                          aria-label={`${item.plainName}を削除`}
+                          className="p-1.5 rounded-lg text-[#9A8F7E] hover:text-[#D23A44] hover:bg-[#FDF0F0] transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {filteredItems.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="py-10 text-center text-[#6B6257] font-bold">
+                    条件に あう データが 見つかりませんでした。
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Add / Edit Modal */}
+      {editingForm && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditingForm(null)}
+        >
+          <div
+            className="bg-[#FFF8E8] border-2 border-[#E2D5B9] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 mb-5">
+              <h3 className="text-xl font-extrabold text-[#2A2A2A]">
+                {isNew ? 'あたらしい 重さデータを 追加' : 'データを 編集'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingForm(null)}
+                aria-label="とじる"
+                className="p-2 rounded-xl bg-white border border-[#E2D5B9] hover:bg-[#F3EAD5] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSave} className="space-y-4">
+              {formError && (
+                <div className="p-3 rounded-xl bg-[#FDF0F0] border border-[#EBC2C5] text-[#B22630] text-sm font-bold">
+                  {formError}
+                </div>
+              )}
+
+              {/* Name + Ruby preview */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-[#6B6257] mb-1">
+                    なまえ（漢字&#123;ふりがな&#125; がつかえます）
+                  </label>
+                  <input
+                    type="text"
+                    value={editingForm.name}
+                    onChange={(e) => setEditingForm({ ...editingForm, name: e.target.value })}
+                    placeholder="例: 消防車{しょうぼうしゃ}"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DECFA8] font-bold text-base focus:outline-none focus:border-[#E8731A]"
+                  />
+                  {editingForm.name && (
+                    <div className="mt-1.5 text-sm text-[#6B6257]">
+                      プレビュー: <span className="font-bold text-[#2A2A2A] text-base"><RubyText text={editingForm.name} /></span>
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#6B6257] mb-1">
+                    カテゴリ
+                  </label>
+                  <select
+                    value={editingForm.category}
+                    onChange={(e) =>
+                      setEditingForm({ ...editingForm, category: e.target.value as ItemCategory })
+                    }
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#DECFA8] font-bold text-sm focus:outline-none focus:border-[#E8731A]"
+                  >
+                    {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Emoji Picker */}
+              <div>
+                <label className="block text-xs font-bold text-[#6B6257] mb-1">
+                  アイコン（絵文字）
+                </label>
+                <div className="flex items-center gap-2 mb-2">
+                  <input
+                    type="text"
+                    value={editingForm.emoji}
+                    onChange={(e) => setEditingForm({ ...editingForm, emoji: e.target.value })}
+                    className="w-16 text-center text-2xl py-1.5 rounded-xl bg-white border border-[#DECFA8]"
+                  />
+                  <div className="flex flex-wrap gap-1">
+                    {EMOJI_PRESETS.map((em) => (
+                      <button
+                        key={em}
+                        type="button"
+                        onClick={() => setEditingForm({ ...editingForm, emoji: em })}
+                        className={`w-8 h-8 rounded-lg text-lg flex items-center justify-center transition-colors cursor-pointer ${
+                          editingForm.emoji === em
+                            ? 'bg-[#FFE6BE] border border-[#E8731A]'
+                            : 'bg-white border border-transparent hover:border-[#DECFA8]'
+                        }`}
+                      >
+                        {em}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Weight Input */}
+              <div className="p-4 rounded-xl bg-white border border-[#DECFA8] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#6B6257]">重さ（kg）の 入力方法</span>
+                  <div className="flex gap-1 p-1 rounded-lg bg-[#F3EAD5]">
+                    <button
+                      type="button"
+                      onClick={() => setEditingForm({ ...editingForm, weightInputMode: 'simple' })}
+                      className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer ${
+                        editingForm.weightInputMode === 'simple'
+                          ? 'bg-white text-[#2A2A2A]'
+                          : 'text-[#6B6257]'
+                      }`}
+                    >
+                      ふつうの数
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingForm({ ...editingForm, weightInputMode: 'large' })}
+                      className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer ${
+                        editingForm.weightInputMode === 'large'
+                          ? 'bg-white text-[#2A2A2A]'
+                          : 'text-[#6B6257]'
+                      }`}
+                    >
+                      大きな数（けた数指定）
+                    </button>
+                  </div>
+                </div>
+
+                {editingForm.weightInputMode === 'simple' ? (
+                  <div>
+                    <label className="block text-xs font-bold text-[#6B6257] mb-1">
+                      重さ（kg）— 小数もOK（例: 0.3, 1.2, 7500）
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0.0000001"
+                      value={editingForm.simpleKg}
+                      onChange={(e) => setEditingForm({ ...editingForm, simpleKg: e.target.value })}
+                      className="w-full px-3.5 py-2 rounded-xl bg-[#FFFBF2] border border-[#DECFA8] font-num font-bold text-lg"
+                    />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-[#6B6257] mb-1">
+                        先頭の数字（例: 5972）
+                      </label>
+                      <input
+                        type="text"
+                        value={editingForm.mantissa}
+                        onChange={(e) =>
+                          setEditingForm({
+                            ...editingForm,
+                            mantissa: e.target.value.replace(/[^0-9]/g, ''),
+                          })
+                        }
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#FFFBF2] border border-[#DECFA8] font-num font-bold text-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-[#6B6257] mb-1">
+                        ぜんぶの けた数（最大72）
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="72"
+                        value={editingForm.digits}
+                        onChange={(e) => setEditingForm({ ...editingForm, digits: e.target.value })}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#FFFBF2] border border-[#DECFA8] font-num font-bold text-lg"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {previewWeight && (
+                  <div className="pt-2 border-t border-[#F0E6CE] overflow-x-auto">
+                    <NumberGrid weight={previewWeight} compact />
+                  </div>
+                )}
+              </div>
+
+              {/* Aliases, Sub, Comparison, Source */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#6B6257] mb-1">
+                    よびかた・別名（カンマ区切り）
+                  </label>
+                  <input
+                    type="text"
+                    value={editingForm.aliasesText}
+                    onChange={(e) => setEditingForm({ ...editingForm, aliasesText: e.target.value })}
+                    placeholder="例: ぞう, 象, ぞうさん"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DECFA8] text-sm font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#6B6257] mb-1">
+                    出典（しらべた もと）
+                  </label>
+                  <input
+                    type="text"
+                    value={editingForm.source}
+                    onChange={(e) =>
+                      setEditingForm({
+                        ...editingForm,
+                        source: e.target.value,
+                        isEstimated: false,
+                      })
+                    }
+                    placeholder="例: 国立天文台 理科年表 / 学校調べ"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DECFA8] text-sm font-bold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#6B6257] mb-1">
+                  出典URL（任意・https://...）
+                </label>
+                <input
+                  type="url"
+                  value={editingForm.sourceUrl}
+                  onChange={(e) => setEditingForm({ ...editingForm, sourceUrl: e.target.value })}
+                  placeholder="例: https://www.mext.go.jp/..."
+                  className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DECFA8] text-sm font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#6B6257] mb-1">
+                  子ども向けひとこと説明（漢字&#123;ふりがな&#125; OK）
+                </label>
+                <input
+                  type="text"
+                  value={editingForm.sub}
+                  onChange={(e) => setEditingForm({ ...editingForm, sub: e.target.value })}
+                  placeholder="例: りくで いちばん 大{おお}きな どうぶつ"
+                  className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DECFA8] text-sm font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#6B6257] mb-1">
+                  くらべことば（任意・漢字&#123;ふりがな&#125; OK）
+                </label>
+                <input
+                  type="text"
+                  value={editingForm.comparisonText}
+                  onChange={(e) => setEditingForm({ ...editingForm, comparisonText: e.target.value })}
+                  placeholder="例: 牛乳{ぎゅうにゅう}パック 20本{ぽん}ぶん"
+                  className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DECFA8] text-sm font-bold"
+                />
+              </div>
+
+              <label className="inline-flex items-center gap-2 text-sm font-bold text-[#2A2A2A] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editingForm.space}
+                  onChange={(e) => setEditingForm({ ...editingForm, space: e.target.checked })}
+                  className="w-4 h-4 accent-[#2C6FC2]"
+                />
+                <span>宇宙の星空テーマ（暗い背景）で 表示する</span>
+              </label>
+
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E2D5B9]">
+                <button
+                  type="button"
+                  onClick={() => setEditingForm(null)}
+                  className="px-4 py-2.5 rounded-xl bg-white border border-[#DECFA8] text-sm font-bold text-[#2A2A2A] hover:bg-[#F3EAD5] cursor-pointer"
+                >
+                  キャンセル
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-xl bg-[#E8731A] hover:bg-[#D1610D] text-white text-sm font-extrabold cursor-pointer"
+                >
+                  保存する
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
