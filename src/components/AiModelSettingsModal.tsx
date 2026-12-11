@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Eye, EyeOff, KeyRound, RefreshCw, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
+import { Check, ExternalLink, Eye, EyeOff, KeyRound, RefreshCw, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
 import {
   type AiProvider,
   type AiSettings,
@@ -20,16 +20,42 @@ interface AiModelSettingsModalProps {
 
 const PROVIDERS: AiProvider[] = ['gemini', 'claude'];
 
-const KEY_SOURCES: Record<AiProvider, { url: string; label: string; placeholder: string }> = {
+interface KeySource {
+  /** API キーを発行するページ */
+  url: string;
+  label: string;
+  placeholder: string;
+  /** キーを発行するまでの手順 */
+  steps: string[];
+  /** 料金についての補足と、その案内ページ */
+  note: string;
+  noteLink?: { url: string; label: string };
+}
+
+const KEY_SOURCES: Record<AiProvider, KeySource> = {
   gemini: {
     url: 'https://aistudio.google.com/apikey',
-    label: 'Google AI Studio',
+    label: 'Google AI Studio を開く',
     placeholder: 'AIza...',
+    steps: [
+      'Google アカウントでログインする',
+      '「API キーを作成」(Create API key)を押す',
+      '表示されたキー(AIza で始まる文字列)をコピーし、上の欄に貼り付ける',
+    ],
+    note: '無料枠の範囲で使えます。無料枠では、入力した内容が Google のサービス改善に使われる場合があります。',
+    noteLink: { url: 'https://aistudio.google.com/docs/api-key', label: 'API キーの説明(Google)' },
   },
   claude: {
-    url: 'https://platform.claude.com/settings/keys',
-    label: 'Claude Console',
+    url: 'https://platform.claude.com/keys/api-keys',
+    label: 'Claude Console を開く',
     placeholder: 'sk-ant-...',
+    steps: [
+      'Claude Console にログインする(はじめての場合はアカウントを作る)',
+      '「Create Key」を押し、名前を付けてキーを作る',
+      '表示されたキー(sk-ant- で始まる文字列)をコピーし、上の欄に貼り付ける。キーは作成時に 1 回だけ表示される',
+    ],
+    note: '使うには、前払いのクレジットの購入が必要です。',
+    noteLink: { url: 'https://platform.claude.com/spending/billing', label: 'クレジットの購入(Billing)' },
   },
 };
 
@@ -205,13 +231,43 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                 </button>
               )}
             </div>
-            <p className="text-xs text-sub">
-              キーは{' '}
-              <a href={source.url} target="_blank" rel="noreferrer" className="font-bold text-accent-ink underline underline-offset-2">
-                {source.label}
-              </a>{' '}
-              で発行できます。
-            </p>
+            <div className="rounded-xl border border-line bg-paper-2 p-3.5 flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-ink">
+                  {PROVIDER_LABELS[tab]} の API キーの取り方
+                </span>
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-extrabold hover:bg-accent-ink transition-colors"
+                >
+                  {source.label}
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+              <ol className="list-decimal pl-5 text-xs text-sub leading-relaxed space-y-0.5">
+                {source.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+              <p className="text-xs text-sub leading-relaxed">
+                {source.note}
+                {source.noteLink && (
+                  <>
+                    {' '}
+                    <a
+                      href={source.noteLink.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-bold text-accent-ink underline underline-offset-2"
+                    >
+                      {source.noteLink.label}
+                    </a>
+                  </>
+                )}
+              </p>
+            </div>
           </section>
 
           {/* モデル */}
