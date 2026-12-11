@@ -49,15 +49,8 @@ export const DigitBar: React.FC<DigitBarProps> = ({ int, frac, maxInt, maxFrac, 
   const showText = cell >= TEXT_MIN_CELL;
   const height = showText ? 16 : 10;
 
-  // 一番上の位(0 以外で最初に出る数字)を探す。その数字から右が「数の長さ」になる
-  const all = int + frac;
-  const firstSig = all.search(/[1-9]/);
-
   const renderCell = (d: string, globalIdx: number, gapBefore: boolean, isFrac: boolean) => {
     const significant = d !== '0';
-    const beforeFirst = firstSig === -1 || globalIdx < firstSig;
-    // 整数部の先頭の 0(1kg 未満の「0.」)と、小数点直後で有効数字より前の 0 を区別して見せる
-    const isPlaceholderZero = !significant && beforeFirst && !isFrac;
     return (
       <span
         key={`${isFrac ? 'f' : 'i'}-${globalIdx}`}
@@ -67,7 +60,7 @@ export const DigitBar: React.FC<DigitBarProps> = ({ int, frac, maxInt, maxFrac, 
           height,
           marginLeft: gapBefore ? GROUP_GAP : 0,
           fontSize: Math.max(9, Math.round(cell * 0.78)),
-          backgroundColor: significant ? color : isPlaceholderZero ? 'transparent' : '#E3ECE7',
+          backgroundColor: significant ? color : '#E3ECE7',
           color: significant ? '#fff' : '#55625D',
           borderRadius: 2,
           boxShadow: significant ? 'none' : 'inset 0 0 0 1px rgba(30, 42, 38, 0.14)',

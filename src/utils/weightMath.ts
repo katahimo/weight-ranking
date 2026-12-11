@@ -87,19 +87,34 @@ export function getFractionDigitsString(weight: WeightValue): string {
   return parts[1] ?? '';
 }
 
+/** ランキングのグラフに並べる数字。整数部と小数部に分けて持つ */
+export interface DigitParts {
+  int: string;
+  frac: string;
+}
+
 /**
- * kg の値を、整数部と小数部の数字の列に分ける(ランキングの「0 の並び」グラフ用)。
- * 1kg 未満は小数点の後の 0 をすべて数える(1e-27 kg なら小数部は 0 が 26 個と有効数字)。
+ * 重い順のグラフ用。kg の整数部の数字(右端が 1kg の位)。1kg 未満はグラフの範囲外なので null。
  */
-export function getKgDigitParts(weight: WeightValue): { int: string; frac: string } {
-  if (weight.mode === 'integer') return { int: getIntegerDigitsString(weight), frac: '' };
-  const kg = weight.decimalKg ?? 0;
-  if (!Number.isFinite(kg) || kg <= 0) return { int: '0', frac: '' };
-  if (kg >= 1) return { int: getIntegerDigitsString(weight), frac: getFractionDigitsString(weight) };
-  const [mantissa, expStr] = kg.toExponential(2).split('e');
+export function getKgIntegerDigits(weight: WeightValue): DigitParts | null {
+  if (weight.mode === 'decimal' && !((weight.decimalKg ?? 0) >= 1)) return null;
+  return { int: getIntegerDigitsString(weight), frac: '' };
+}
+
+/**
+ * 軽い順のグラフ用。g の値を 1g の位から右へ並べた数字(0.0001g なら int "0"・frac "0001")。
+ * 10g 以上は 1g の位より左に数字が出てグラフの範囲外なので null。
+ */
+export function getGramFromOneDigits(weight: WeightValue): DigitParts | null {
+  if (weight.mode === 'integer') return null;
+  const g = (weight.decimalKg ?? 0) * 1000;
+  if (!Number.isFinite(g) || g <= 0) return null;
+  const [mantissa, expStr] = g.toExponential(2).split('e');
+  const exp = Number(expStr);
+  if (exp > 0) return null;
   const significant = mantissa.replace('.', '').replace(/0+$/, '') || '1';
-  const leadingZeros = Math.min(80, -Number(expStr) - 1);
-  return { int: '0', frac: '0'.repeat(leadingZeros) + significant };
+  if (exp === 0) return { int: significant[0], frac: significant.slice(1) };
+  return { int: '0', frac: '0'.repeat(Math.min(80, -exp - 1)) + significant };
 }
 
 /**

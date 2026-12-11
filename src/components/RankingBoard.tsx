@@ -17,7 +17,11 @@ import {
   CATEGORY_RUBY_LABELS,
   CATEGORY_SHORT_LABELS,
 } from '../data/defaultItems';
-import { formatWeightCompactPlain, getKgDigitParts } from '../utils/weightMath';
+import {
+  formatWeightCompactPlain,
+  getGramFromOneDigits,
+  getKgIntegerDigits,
+} from '../utils/weightMath';
 import { DigitBar } from './DigitBar';
 import { RubyText } from './RubyText';
 
@@ -98,16 +102,19 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
   }, [entries, activeScope]);
 
   // 「0 の並び」グラフ: 各行の数字と、小数点をそろえるための最大けた数
+  // 重い順は 1kg の位を右端に、軽い順は 1g の位を左端にそろえる。範囲外の行はグラフなし
   const { digitParts, maxInt, maxFrac } = useMemo(() => {
-    const parts = new Map(visibleEntries.map((e) => [e.entryId, getKgDigitParts(e.item.weight)]));
+    const toParts = sortOrder === 'lightest' ? getGramFromOneDigits : getKgIntegerDigits;
+    const parts = new Map(visibleEntries.map((e) => [e.entryId, toParts(e.item.weight)]));
     let mi = 1;
     let mf = 0;
     for (const p of parts.values()) {
+      if (!p) continue;
       mi = Math.max(mi, p.int.length);
       mf = Math.max(mf, p.frac.length);
     }
     return { digitParts: parts, maxInt: mi, maxFrac: mf };
-  }, [visibleEntries]);
+  }, [visibleEntries, sortOrder]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -256,9 +263,9 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
           <div className="space-y-2">
             <p className="text-[11px] font-bold text-[#55625D] px-1">
               {isLightestMode ? (
-                <RubyText text="軽{かる}いじゅん・kgの 数字{すうじ}を ならべたよ。小数点{しょうすうてん}の 右{みぎ}に 0が 多{おお}いほど 軽{かる}いよ" />
+                <RubyText text="軽{かる}いじゅん・左{ひだり}はしが 1g。小数点{しょうすうてん}の 右{みぎ}に 0が 多{おお}いほど 軽{かる}いよ（10g より 重{おも}いものは グラフなし）" />
               ) : (
-                <RubyText text="重{おも}いじゅん・kgの 数字{すうじ}を ならべたよ。左{ひだり}に 長{なが}いほど（0が 多{おお}いほど） 重{おも}いよ" />
+                <RubyText text="重{おも}いじゅん・右{みぎ}はしが 1kg。左{ひだり}に 長{なが}いほど（0が 多{おお}いほど） 重{おも}いよ（1kg より 軽{かる}いものは グラフなし）" />
               )}
             </p>
             <ul className="space-y-2">
@@ -267,7 +274,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                   const rank = idx + 1;
                   const isSelected = entry.entryId === selectedEntryId;
                   const isJustAdded = latestEvent?.entryId === entry.entryId;
-                  const parts = digitParts.get(entry.entryId) ?? { int: '0', frac: '' };
+                  const parts = digitParts.get(entry.entryId) ?? null;
                   const barColor = barPalette[idx % barPalette.length];
 
                   const rankBadgeColor = isLightestMode
@@ -356,14 +363,16 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                             </div>
                           </div>
 
-                          {/* 重さを 1 けた 1 マスで並べたグラフ(小数点の位置をそろえる) */}
-                          <DigitBar
-                            int={parts.int}
-                            frac={parts.frac}
-                            maxInt={maxInt}
-                            maxFrac={maxFrac}
-                            color={barColor}
-                          />
+                          {/* 重さを 1 けた 1 マスで並べたグラフ。範囲外のものは出さない */}
+                          {parts && (
+                            <DigitBar
+                              int={parts.int}
+                              frac={parts.frac}
+                              maxInt={maxInt}
+                              maxFrac={maxFrac}
+                              color={barColor}
+                            />
+                          )}
                         </button>
 
                         <button
