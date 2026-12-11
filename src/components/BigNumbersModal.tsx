@@ -17,6 +17,14 @@ const GROUP_LABELS: ReadonlyArray<readonly [string, string]> = [
 ];
 const GROUP_COUNT = GROUP_LABELS.length;
 
+/** 表の行。千より小さい一・十・百を先頭に加える */
+const ROWS: ReadonlyArray<readonly [string, string, number]> = [
+  ['一', 'いち', 0],
+  ['十', 'じゅう', 1],
+  ['百', 'ひゃく', 2],
+  ...BIG_NUMBER_TABLE,
+];
+
 /** 「1 の後に 0 を zeros 個」を、右端をそろえた 4 けたの区切りに分ける。空きのマスは null。 */
 function toGroups(zeros: number): Array<Array<string | null>> {
   const digits = ['1', ...Array<string>(zeros).fill('0')];
@@ -107,7 +115,7 @@ export const BigNumbersModal: React.FC<BigNumbersModalProps> = ({ open, onClose 
               </tr>
             </thead>
             <tbody>
-              {BIG_NUMBER_TABLE.map(([kanji, kana, zeros]) => {
+              {ROWS.map(([kanji, kana, zeros]) => {
                 const groups = toGroups(zeros);
                 const emptyCols = GROUP_COUNT - groups.length;
                 return (

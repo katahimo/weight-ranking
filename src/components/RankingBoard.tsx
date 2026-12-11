@@ -17,10 +17,8 @@ import {
   CATEGORY_RUBY_LABELS,
   CATEGORY_SHORT_LABELS,
 } from '../data/defaultItems';
-import {
-  formatWeightCompactPlain,
-  getLog10Weight,
-} from '../utils/weightMath';
+import { formatWeightCompactPlain, getKgDigitParts } from '../utils/weightMath';
+import { DigitBar } from './DigitBar';
 import { RubyText } from './RubyText';
 
 export type RankingScope = 'all' | ItemCategory;
@@ -99,15 +97,16 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
     return entries.filter((e) => e.item.category === activeScope);
   }, [entries, activeScope]);
 
-  // Compute min/max log10 for the integrated staircase bar graph
-  const { minLog, maxLog, logSpan } = useMemo(() => {
-    if (visibleEntries.length === 0) {
-      return { minLog: -1, maxLog: 4, logSpan: 5 };
+  // 「0 の並び」グラフ: 各行の数字と、小数点をそろえるための最大けた数
+  const { digitParts, maxInt, maxFrac } = useMemo(() => {
+    const parts = new Map(visibleEntries.map((e) => [e.entryId, getKgDigitParts(e.item.weight)]));
+    let mi = 1;
+    let mf = 0;
+    for (const p of parts.values()) {
+      mi = Math.max(mi, p.int.length);
+      mf = Math.max(mf, p.frac.length);
     }
-    const vals = visibleEntries.map((e) => getLog10Weight(e.item.weight));
-    const min = Math.min(...vals);
-    const max = Math.max(...vals);
-    return { minLog: min, maxLog: max, logSpan: max - min };
+    return { digitParts: parts, maxInt: mi, maxFrac: mf };
   }, [visibleEntries]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -257,9 +256,9 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
           <div className="space-y-2">
             <p className="text-[11px] font-bold text-[#55625D] px-1">
               {isLightestMode ? (
-                <RubyText text="軽{かる}いじゅん・グラフが 短{みじか}いほど 軽{かる}いよ（けた数{すう}くらべ）" />
+                <RubyText text="軽{かる}いじゅん・kgの 数字{すうじ}を ならべたよ。小数点{しょうすうてん}の 右{みぎ}に 0が 多{おお}いほど 軽{かる}いよ" />
               ) : (
-                <RubyText text="重{おも}いじゅん・グラフが 長{なが}いほど 重{おも}いよ（けた数{すう}くらべ）" />
+                <RubyText text="重{おも}いじゅん・kgの 数字{すうじ}を ならべたよ。左{ひだり}に 長{なが}いほど（0が 多{おお}いほど） 重{おも}いよ" />
               )}
             </p>
             <ul className="space-y-2">
@@ -268,11 +267,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                   const rank = idx + 1;
                   const isSelected = entry.entryId === selectedEntryId;
                   const isJustAdded = latestEvent?.entryId === entry.entryId;
-                  const logVal = getLog10Weight(entry.item.weight);
-                  const pct =
-                    visibleEntries.length === 1 || logSpan < 1e-6
-                      ? 72
-                      : Math.max(8, Math.min(100, Math.round(8 + ((logVal - minLog) / logSpan) * 92)));
+                  const parts = digitParts.get(entry.entryId) ?? { int: '0', frac: '' };
                   const barColor = barPalette[idx % barPalette.length];
 
                   const rankBadgeColor = isLightestMode
@@ -361,20 +356,14 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                             </div>
                           </div>
 
-                          {/* Integrated Staircase Weight Bar */}
-                          <div className="w-full h-2.5 bg-[#EAF1ED] rounded-r-md overflow-hidden">
-                            <motion.div
-                              layout
-                              initial={{ scaleX: 0 }}
-                              animate={{ scaleX: 1, width: `${pct}%` }}
-                              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                              style={{
-                                backgroundColor: barColor,
-                                transformOrigin: 'left center',
-                              }}
-                              className="h-full rounded-r-md"
-                            />
-                          </div>
+                          {/* 重さを 1 けた 1 マスで並べたグラフ(小数点の位置をそろえる) */}
+                          <DigitBar
+                            int={parts.int}
+                            frac={parts.frac}
+                            maxInt={maxInt}
+                            maxFrac={maxFrac}
+                            color={barColor}
+                          />
                         </button>
 
                         <button

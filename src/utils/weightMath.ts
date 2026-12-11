@@ -88,6 +88,21 @@ export function getFractionDigitsString(weight: WeightValue): string {
 }
 
 /**
+ * kg の値を、整数部と小数部の数字の列に分ける(ランキングの「0 の並び」グラフ用)。
+ * 1kg 未満は小数点の後の 0 をすべて数える(1e-27 kg なら小数部は 0 が 26 個と有効数字)。
+ */
+export function getKgDigitParts(weight: WeightValue): { int: string; frac: string } {
+  if (weight.mode === 'integer') return { int: getIntegerDigitsString(weight), frac: '' };
+  const kg = weight.decimalKg ?? 0;
+  if (!Number.isFinite(kg) || kg <= 0) return { int: '0', frac: '' };
+  if (kg >= 1) return { int: getIntegerDigitsString(weight), frac: getFractionDigitsString(weight) };
+  const [mantissa, expStr] = kg.toExponential(2).split('e');
+  const significant = mantissa.replace('.', '').replace(/0+$/, '') || '1';
+  const leadingZeros = Math.min(80, -Number(expStr) - 1);
+  return { int: '0', frac: '0'.repeat(leadingZeros) + significant };
+}
+
+/**
  * Splits an integer digit string into 4-digit groups from right to left (matching attached HTML).
  */
 export function splitIntoFourDigitGroups(digitStr: string): string[] {
