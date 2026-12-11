@@ -109,12 +109,13 @@ export function getGramFromOneDigits(weight: WeightValue): DigitParts | null {
   if (weight.mode === 'integer') return null;
   const g = (weight.decimalKg ?? 0) * 1000;
   if (!Number.isFinite(g) || g <= 0) return null;
-  const [mantissa, expStr] = g.toExponential(2).split('e');
+  const [mantissa, expStr] = g.toExponential(11).split('e');
   const exp = Number(expStr);
   if (exp > 0) return null;
-  const significant = mantissa.replace('.', '').replace(/0+$/, '') || '1';
-  if (exp === 0) return { int: significant[0], frac: significant.slice(1) };
-  return { int: '0', frac: '0'.repeat(Math.min(80, -exp - 1)) + significant };
+  // 一番上のけただけ残し、下は切り捨てる(1/3 g が 0.3333… と並ばないように)
+  const top = mantissa[0];
+  if (exp === 0) return { int: top, frac: '' };
+  return { int: '0', frac: '0'.repeat(Math.min(80, -exp - 1)) + top };
 }
 
 /**
@@ -134,46 +135,26 @@ export function unitLabelRuby(unitIndex: number): string {
   return `${kanji}{${kana}}`;
 }
 
-export interface WeightFractionInfo {
-  numerator: number;
-  denominatorPow10: number;
-  denominatorDigits: string;
-  denominatorRuby: string;
-  denominatorPlain: string;
+/** 1g 未満のもの: 何こ あつまると 1g になるか */
+export interface WeightCountInfo {
+  /** あつまる こ数の数字(上から COUNT_SIGNIFICANT_DIGITS けたで切り捨て、残りは 0) */
+  digits: string;
+  /** 切り捨てたけたがあるとき true(「やく」を付ける) */
+  approx: boolean;
+  /** こ数の読み(例 "3垓{がい}3000京{けい}") */
+  readingRuby: string;
 }
 
 export interface WeightDisplayInfo {
-  kind: 'kg' | 'g' | 'g-fraction';
-  /** Reading with ruby syntax WITHOUT unit (e.g. "5972𥝱{じょ}", "300", "1/1000", "2/100億{おく}") */
+  kind: 'kg' | 'g' | 'g-count';
+  /** Reading with ruby syntax WITHOUT unit (e.g. "5972𥝱{じょ}", "300"). g-count はこ数の読み */
   readingRuby: string;
   unit: 'kg' | 'g';
-  /** Plain compact display WITH unit (e.g. "5972𥝱 kg", "300 g", "1/1000 g", "2/100億 g") */
+  /** Plain compact display WITH unit (e.g. "5972𥝱 kg", "300 g", "1万こで 1g") */
   compactPlain: string;
   gramsValue?: number;
-  fraction?: WeightFractionInfo;
+  count?: WeightCountInfo;
   subHelperRuby?: string;
-}
-
-/**
- * Formats 10^pow10 (pow10 >= 1) in Japanese place-value notation with ruby.
- * Examples:
- *  - 1  -> "10"
- *  - 3  -> "1000"
- *  - 4  -> "1万{まん}"
- *  - 10 -> "100億{おく}"
- *  - 12 -> "1兆{ちょう}"
- *  - 34 -> "100溝{こう}"
- */
-export function formatPowerOfTenJapaneseRuby(pow10: number): string {
-  const k = Math.max(1, Math.round(pow10));
-  const unitIdx = Math.floor(k / 4);
-  const rem = k % 4;
-  const prefix = String(10 ** rem);
-  if (unitIdx === 0) return prefix;
-  if (unitIdx < JAPANESE_UNITS.length) {
-    return `${prefix}${unitLabelRuby(unitIdx)}`;
-  }
-  return `10の${k}乗{じょう}`;
 }
 
 /**
@@ -183,7 +164,11 @@ export function formatWeightReadingRuby(weight: WeightValue): string {
   if (weight.mode === 'decimal') {
     return toPlainDecimalString(weight.decimalKg ?? 0);
   }
-  const ds = getIntegerDigitsString(weight);
+  return formatDigitsJapaneseRuby(getIntegerDigitsString(weight));
+}
+
+/** 整数の数字の列を、万・億…の位の名前を付けた読みにする(例 "59720000" -> "5972万{まん}") */
+export function formatDigitsJapaneseRuby(ds: string): string {
   const groups = splitIntoFourDigitGroups(ds);
   const n = groups.length;
   let result = '';
@@ -196,11 +181,30 @@ export function formatWeightReadingRuby(weight: WeightValue): string {
   return result || '0';
 }
 
+/** こ数は上から 2 けたまで出し、それより下は切り捨てて 0 にする */
+export const COUNT_SIGNIFICANT_DIGITS = 2;
+const MAX_COUNT_DIGITS = 72;
+
+/** g の値(0 より大きく 1 未満)から、何こ あつまると 1g になるかを求める */
+function countPerGram(grams: number): WeightCountInfo {
+  // 1/0.0001 が 9999.999… になる誤差を消してから切り捨てる
+  const [mantissa, expStr] = (1 / grams).toExponential(11).split('e');
+  const allDigits = mantissa.replace('.', '');
+  const length = Math.min(MAX_COUNT_DIGITS, Number(expStr) + 1);
+  const keep = Math.min(COUNT_SIGNIFICANT_DIGITS, length);
+  const digits = allDigits.slice(0, keep) + '0'.repeat(length - keep);
+  return {
+    digits,
+    approx: /[1-9]/.test(allDigits.slice(keep)),
+    readingRuby: formatDigitsJapaneseRuby(digits),
+  };
+}
+
 /**
  * Unified display descriptor:
  * - >= 1 kg: kg with Japanese large-number units
  * - 1 g <= w < 1 kg: g unit
- * - < 1 g: 1-significant-digit fraction in g (e.g. "1/1000 g", "2/100億 g", "1/1兆 g")
+ * - < 1 g: 何こ あつまると 1g になるか(例 "1万こで 1g")
  */
 export function describeWeightDisplay(weight: WeightValue): WeightDisplayInfo {
   if (weight.mode === 'decimal') {
@@ -233,41 +237,14 @@ export function describeWeightDisplay(weight: WeightValue): WeightDisplayInfo {
         };
       }
 
-      // < 1 g: express with 1 significant digit as numerator / 10^k g
-      const expStr = grams.toExponential(0);
-      const [digitPart, expPart] = expStr.split('e');
-      const numerator = Math.max(1, Math.min(9, parseInt(digitPart, 10) || 1));
-      const negExp = -parseInt(expPart, 10);
-
-      if (!Number.isFinite(negExp) || negExp <= 0) {
-        return {
-          kind: 'g',
-          readingRuby: '1',
-          unit: 'g',
-          compactPlain: '1 g',
-          gramsValue: 1,
-          subHelperRuby: `${toPlainDecimalString(kg)} kg（1kgは 1000g）`,
-        };
-      }
-
-      const denominatorRuby = formatPowerOfTenJapaneseRuby(negExp);
-      const denominatorPlain = stripRuby(denominatorRuby);
-      const denominatorDigits = negExp <= 71 ? '1' + '0'.repeat(negExp) : '';
-      const readingRuby = `${numerator}/${denominatorRuby}`;
-
+      // < 1 g: 何こ あつまると 1g になるかで表す
+      const count = countPerGram(grams);
       return {
-        kind: 'g-fraction',
-        readingRuby,
+        kind: 'g-count',
+        readingRuby: count.readingRuby,
         unit: 'g',
-        compactPlain: `${numerator}/${denominatorPlain} g`,
-        fraction: {
-          numerator,
-          denominatorPow10: negExp,
-          denominatorDigits,
-          denominatorRuby,
-          denominatorPlain,
-        },
-        subHelperRuby: `1gを ${denominatorRuby}こに わけた ${numerator}こぶん`,
+        compactPlain: `${count.approx ? 'やく ' : ''}${stripRuby(count.readingRuby)}こで 1g`,
+        count,
       };
     }
   }
@@ -303,16 +280,15 @@ export function getWeightDigitStats(weight: WeightValue): {
   zeroCount: number;
   isSubOneKg: boolean;
   isSubOneGram: boolean;
-  fractionZeros: number;
 } {
   const display = describeWeightDisplay(weight);
-  if (display.kind === 'g-fraction' && display.fraction) {
+  if (display.kind === 'g-count' && display.count) {
+    const { digits } = display.count;
     return {
-      integerDigits: 0,
-      zeroCount: display.fraction.denominatorPow10,
+      integerDigits: digits.length,
+      zeroCount: [...digits].filter((c) => c === '0').length,
       isSubOneKg: true,
       isSubOneGram: true,
-      fractionZeros: display.fraction.denominatorPow10,
     };
   }
   if (display.kind === 'g' && display.gramsValue !== undefined) {
@@ -323,7 +299,6 @@ export function getWeightDigitStats(weight: WeightValue): {
       zeroCount: [...gStr].filter((c) => c === '0').length,
       isSubOneKg: true,
       isSubOneGram: false,
-      fractionZeros: 0,
     };
   }
   if (weight.mode === 'decimal') {
@@ -335,7 +310,6 @@ export function getWeightDigitStats(weight: WeightValue): {
       zeroCount: allChars.filter((c) => c === '0').length,
       isSubOneKg: false,
       isSubOneGram: false,
-      fractionZeros: 0,
     };
   }
   const ds = getIntegerDigitsString(weight);
@@ -344,7 +318,6 @@ export function getWeightDigitStats(weight: WeightValue): {
     zeroCount: [...ds].filter((c) => c === '0').length,
     isSubOneKg: false,
     isSubOneGram: false,
-    fractionZeros: 0,
   };
 }
 

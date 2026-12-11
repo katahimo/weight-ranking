@@ -404,10 +404,24 @@ export const ItemStage: React.FC<ItemStageProps> = ({
                   isSpace ? 'text-[#FFC94D]' : 'text-[#C8323C] redpen-answer'
                 }`}
               >
-                <RubyText text={display.readingRuby} />
-                <span className="font-num text-3xl sm:text-4xl lg:text-5xl ml-2">
-                  {display.unit}
-                </span>
+                {display.count ? (
+                  <>
+                    {display.count.approx && (
+                      <span className="text-2xl sm:text-3xl lg:text-4xl mr-2">やく</span>
+                    )}
+                    <RubyText text={display.readingRuby} />
+                    <span className="text-2xl sm:text-3xl lg:text-4xl ml-1">
+                      こ あつまると <span className="font-num">1g</span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <RubyText text={display.readingRuby} />
+                    <span className="font-num text-3xl sm:text-4xl lg:text-5xl ml-2">
+                      {display.unit}
+                    </span>
+                  </>
+                )}
               </div>
               {display.subHelperRuby && (
                 <div
@@ -430,8 +444,9 @@ export const ItemStage: React.FC<ItemStageProps> = ({
                 <>
                   <span>
                     <span className={isSpace ? 'text-[#F2C45E]' : 'text-[#245E4F]'}>
-                      <RubyText text="分母{ぶんぼ}の 0が " />
-                      <b className="font-num text-xl">{stats.fractionZeros}</b>こ
+                      <RubyText text="こ数{すう}は " />
+                      <b className="font-num text-xl">{stats.integerDigits}</b>
+                      <RubyText text="けたの 数{かず}" />
                     </span>
                   </span>
                   <span aria-hidden="true">·</span>

@@ -166,7 +166,7 @@ const FourCellBlocks: React.FC<FourCellBlocksProps> = ({
  * Renders the signature 4-cell Japanese place-value grid (万・億・兆・京・垓・𥝱...)
  * - >= 1 kg: kg grid
  * - 1 g <= w < 1 kg: g grid
- * - < 1 g: 1-significant-digit fraction (numerator over 4-cell Japanese place-value denominator) in g
+ * - < 1 g: 何こ あつまると 1g になるか(こ数を位取り表で表す)
  */
 export const NumberGrid: React.FC<NumberGridProps> = ({
   weight,
@@ -176,65 +176,21 @@ export const NumberGrid: React.FC<NumberGridProps> = ({
 }) => {
   const display = describeWeightDisplay(weight);
 
-  // Case 1: Sub-1g fraction display (e.g. 1/1000 g, 2/100億 g, 1/100溝 g)
-  if (display.kind === 'g-fraction' && display.fraction) {
-    const { numerator, denominatorDigits, denominatorPow10 } = display.fraction;
-    const borderColor = space ? 'border-[#C9D2F0]' : 'border-[#1E2A26]';
-    const barColor = space ? 'bg-[#C9D2F0]' : 'bg-[#1E2A26]';
-    const cellBg = space ? 'bg-[#1B2650] text-white' : 'bg-white text-[#1E2A26]';
-    const numCellW = compact ? 28 : 48;
-    const numCellH = Math.round(numCellW * 1.18);
-    const numFontSize = Math.round(numCellW * 0.68);
-    const denomCols = Math.ceil((denominatorDigits.length || 4) / 4) * 4;
-
+  // Case 1: 1g 未満は、何こ あつまると 1g になるかを位取り表で表す
+  if (display.kind === 'g-count' && display.count) {
+    const unitPx = compact ? 16 : 26;
     return (
       <div
         key={animateKey}
-        className="flex items-center justify-center gap-3 max-w-full"
-        aria-label={`分数表示 ${display.compactPlain}`}
+        className="flex flex-wrap items-end justify-center gap-x-2.5 gap-y-3 max-w-full"
+        aria-label={`4マスごとの位取り表（${display.compactPlain}）`}
       >
-        <div className="flex flex-col items-center gap-2 max-w-full">
-          {/* Numerator box */}
-          <div className="flex flex-col items-center">
-            <div className={`flex border-2 ${borderColor} rounded-[3px] overflow-hidden`}>
-              <span
-                className={`font-num font-extrabold flex items-center justify-center ${cellBg}`}
-                style={{
-                  width: `${numCellW}px`,
-                  height: `${numCellH}px`,
-                  fontSize: `${numFontSize}px`,
-                }}
-              >
-                <span className="digit-cell-pop inline-block">{numerator}</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Fraction bar */}
-          <div className={`w-full min-w-[120px] h-[3px] rounded-full ${barColor}`} />
-
-          {/* Denominator 4-cell place-value grid */}
-          {denominatorDigits ? (
-            <div className="flex flex-wrap items-end justify-center gap-x-2 gap-y-2 max-w-full">
-              <FourCellBlocks
-                intDigits={denominatorDigits}
-                space={space}
-                compact={compact}
-                maxColsOverride={denomCols}
-              />
-            </div>
-          ) : (
-            <div className="font-num font-extrabold text-xl">
-              10<sup>{denominatorPow10}</sup>
-            </div>
-          )}
-        </div>
-
+        <FourCellBlocks intDigits={display.count.digits} space={space} compact={compact} />
         <div
-          className="font-num font-extrabold leading-none pl-1"
-          style={{ fontSize: compact ? '20px' : '32px' }}
+          className="font-bold leading-none pb-2 pl-1 whitespace-nowrap"
+          style={{ fontSize: `${unitPx}px` }}
         >
-          g
+          こで <span className="font-num font-extrabold">1g</span>
         </div>
       </div>
     );
