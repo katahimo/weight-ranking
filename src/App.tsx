@@ -30,33 +30,20 @@ import {
   parseWeightFromString,
   stripRuby,
 } from './utils/weightMath';
+import {
+  AiError,
+  type AiEstimatePayload,
+  type AiSettings,
+  PROVIDER_LABELS,
+  apiKeyOf,
+  estimateWeight,
+  loadAiSettings,
+  modelOf,
+  saveAiSettings,
+} from './ai';
 
 const STORAGE_DICT_KEY = 'omosa_classroom_dictionary_v10';
 const STORAGE_RANKING_KEY = 'omosa_classroom_ranking_v1';
-const STORAGE_MODEL_KEY = 'omosa_ai_model_v1';
-const DEFAULT_AI_MODEL = 'gemini-3.5-flash-lite';
-
-function loadStoredModel(): string {
-  try {
-    const raw = localStorage.getItem(STORAGE_MODEL_KEY)?.trim();
-    if (raw) return raw;
-  } catch {
-    // Fallback to default model
-  }
-  return DEFAULT_AI_MODEL;
-}
-
-interface AiEstimatePayload {
-  nameWithRuby: string;
-  plainName: string;
-  subWithRuby: string;
-  emoji: string;
-  category: string;
-  weightKgString: string;
-  isSpace: boolean;
-  comparisonWithRuby: string;
-  estimateReason: string;
-}
 
 function loadStoredDictionary(): WeightItem[] {
   try {
@@ -148,7 +135,7 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showBigNumbers, setShowBigNumbers] = useState(false);
   const [showAiSettings, setShowAiSettings] = useState(false);
-  const [selectedModel, setSelectedModel] = useState<string>(loadStoredModel);
+  const [aiSettings, setAiSettings] = useState<AiSettings>(loadAiSettings);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
@@ -179,12 +166,8 @@ export default function App() {
   }, [ranking]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_MODEL_KEY, selectedModel);
-    } catch {
-      // Ignore storage quota issues
-    }
-  }, [selectedModel]);
+    saveAiSettings(aiSettings);
+  }, [aiSettings]);
 
   // Fullscreen listener
   useEffect(() => {
@@ -337,31 +320,26 @@ export default function App() {
         return;
       }
 
-      // 2. Fallback to server-side Gemini AI estimation
+      // 2. 辞書にない語は AI(Gemini / Claude)でブラウザから直接推定する
       setIsLoading(true);
       setLoadingQuery(query);
       try {
-        const res = await fetch('/api/estimate-weight', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query, model: selectedModel }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error || '重さの推定に しっぱい しました。');
-        }
-        const estimatedItem = aiPayloadToWeightItem(data.estimate as AiEstimatePayload, query);
-        addItemToRanking(estimatedItem, query);
+        const estimate = await estimateWeight(aiSettings, query);
+        addItemToRanking(aiPayloadToWeightItem(estimate, query), query);
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : '通信エラーが おきました。もういちど ためしてください。';
-        setLastFailedQuery(query);
+        const retryable = !(err instanceof AiError) || err.retryable;
+        setLastFailedQuery(retryable ? query : null);
         setErrorMessage(msg);
+        if (err instanceof AiError && (err.kind === 'no-key' || err.kind === 'auth')) {
+          setShowAiSettings(true);
+        }
       } finally {
         setIsLoading(false);
         setLoadingQuery('');
       }
     },
-    [dictionary, addItemToRanking, flashNotice, selectedModel]
+    [dictionary, addItemToRanking, flashNotice, aiSettings]
   );
 
   const handleReveal = () => {
@@ -529,28 +507,28 @@ export default function App() {
   }, [selectedEntry, dictionary]);
 
   return (
-    <div className="min-h-screen bg-[#FFF8E8] text-[#2A2A2A] flex flex-col">
+    <div className="min-h-screen text-[#1E2A26] flex flex-col">
       {/* Top Bar Contract: 3 clean zones separated by gap-8 */}
-      <header className="sticky top-0 z-40 bg-[#FFF8E8]/95 backdrop-blur-xs border-b border-[#E2D5B9]">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-sm border-b border-[#D5E0DB]">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
             onClick={() => setActiveTab('lesson')}
-            className="text-xl lg:text-2xl font-extrabold tracking-tight text-[#2A2A2A] whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-lg sm:text-xl lg:text-2xl font-extrabold tracking-tight text-[#1E2A26] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RubyText text="ものとその重{おも}さ" />
           </button>
 
           {/* Zone 2: Clean single-line text navigation links */}
-          <nav className="flex items-center gap-6 sm:gap-8 text-sm lg:text-base font-bold">
+          <nav className="flex items-center gap-4 sm:gap-8 text-sm lg:text-base font-bold">
             <button
               type="button"
               onClick={() => setActiveTab('lesson')}
               className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'lesson'
-                  ? 'border-[#E8731A] text-[#2A2A2A]'
-                  : 'border-transparent text-[#6B6257] hover:text-[#2A2A2A]'
+                  ? 'border-[#245E4F] text-[#1E2A26]'
+                  : 'border-transparent text-[#55625D] hover:text-[#1E2A26]'
               }`}
             >
               ランキング
@@ -560,8 +538,8 @@ export default function App() {
               onClick={() => setActiveTab('dictionary')}
               className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'dictionary'
-                  ? 'border-[#E8731A] text-[#2A2A2A]'
-                  : 'border-transparent text-[#6B6257] hover:text-[#2A2A2A]'
+                  ? 'border-[#245E4F] text-[#1E2A26]'
+                  : 'border-transparent text-[#55625D] hover:text-[#1E2A26]'
               }`}
             >
               データ管理
@@ -569,7 +547,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowBigNumbers(true)}
-              className="py-1 border-b-2 border-transparent text-[#6B6257] hover:text-[#2A2A2A] transition-colors whitespace-nowrap shrink-0 cursor-pointer hidden sm:inline-block"
+              className="py-1 border-b-2 border-transparent text-[#55625D] hover:text-[#1E2A26] transition-colors whitespace-nowrap shrink-0 cursor-pointer hidden sm:inline-block"
             >
               大きな数のなまえ
             </button>
@@ -580,17 +558,18 @@ export default function App() {
             <button
               type="button"
               onClick={toggleFullscreen}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2A2A2A] hover:bg-[#3F3A33] text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              aria-label={isFullscreen ? "全画面をもどす" : "全画面にする"}
+              className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-[#1E2A26] hover:bg-[#2E3B36] text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {isFullscreen ? (
                 <>
                   <Minimize2 className="w-4 h-4 shrink-0" />
-                  <span>もどす</span>
+                  <span className="hidden sm:inline">もどす</span>
                 </>
               ) : (
                 <>
                   <Maximize2 className="w-4 h-4 shrink-0" />
-                  <span>ぜんがめん</span>
+                  <span className="hidden sm:inline">ぜんがめん</span>
                 </>
               )}
             </button>
@@ -603,7 +582,7 @@ export default function App() {
         {noticeMessage && (
           <div
             role="status"
-            className="px-4 py-2.5 rounded-xl bg-[#EEF8F1] border border-[#BFE3CA] text-[#1D733F] text-sm font-bold"
+            className="px-4 py-2.5 rounded-xl bg-[#E7F2EB] border border-[#BBDCC6] text-[#24623D] text-sm font-bold"
           >
             {noticeMessage}
           </div>
@@ -640,8 +619,8 @@ export default function App() {
                   aria-pressed={isGuessMode}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl border text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     isGuessMode
-                      ? 'bg-[#2C6FC2] border-[#2C6FC2] text-white'
-                      : 'bg-white border-[#DECFA8] text-[#6B6257] hover:text-[#2A2A2A]'
+                      ? 'bg-[#2A5D84] border-[#2A5D84] text-white'
+                      : 'bg-white border-[#B7C8C1] text-[#55625D] hover:text-[#1E2A26]'
                   }`}
                 >
                   {isGuessMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -655,8 +634,8 @@ export default function App() {
                   aria-label={soundEnabled ? '効果音をオフにする' : '効果音をオンにする'}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl border text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     soundEnabled
-                      ? 'bg-white border-[#DECFA8] text-[#2A2A2A] hover:border-[#E8731A]'
-                      : 'bg-[#F3EAD5] border-[#DECFA8] text-[#8C8170]'
+                      ? 'bg-white border-[#B7C8C1] text-[#1E2A26] hover:border-[#245E4F]'
+                      : 'bg-[#EAF1ED] border-[#B7C8C1] text-[#87938E]'
                   }`}
                 >
                   {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -666,16 +645,16 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowAiSettings(true)}
-                  title={`現在のAIモデル: ${selectedModel}`}
-                  aria-label="AIモデル設定をひらく"
+                  title={`${PROVIDER_LABELS[aiSettings.provider]}: ${modelOf(aiSettings)}`}
+                  aria-label="AI設定をひらく"
                   className={`inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl border text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    selectedModel !== DEFAULT_AI_MODEL
-                      ? 'bg-[#FFF3E2] border-[#E8731A] text-[#C85A0A]'
-                      : 'bg-white border-[#DECFA8] text-[#6B6257] hover:text-[#2A2A2A] hover:border-[#E8731A]'
+                    !apiKeyOf(aiSettings)
+                      ? 'bg-[#E4EFEA] border-[#245E4F] text-[#184237]'
+                      : 'bg-white border-[#B7C8C1] text-[#55625D] hover:text-[#1E2A26] hover:border-[#245E4F]'
                   }`}
                 >
                   <SlidersHorizontal className="w-4 h-4" />
-                  <span>AIモデル</span>
+                  <span>AIせってい</span>
                 </button>
               </div>
             </div>
@@ -738,6 +717,16 @@ export default function App() {
         )}
       </main>
 
+      <footer className="max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 pt-2 text-xs text-[#55625D] flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <span>重さのデータは出典つきの辞書から表示します。辞書にないものは AI が推定します。</span>
+        <a
+          href="https://katahimo.com/"
+          className="font-bold text-[#245E4F] underline-offset-2 hover:underline"
+        >
+          制作: かたひも
+        </a>
+      </footer>
+
       <BigNumbersModal
         open={showBigNumbers}
         onClose={() => setShowBigNumbers(false)}
@@ -746,11 +735,10 @@ export default function App() {
       <AiModelSettingsModal
         open={showAiSettings}
         onClose={() => setShowAiSettings(false)}
-        selectedModel={selectedModel}
-        defaultModel={DEFAULT_AI_MODEL}
-        onSelectModel={(modelId) => {
-          setSelectedModel(modelId);
-          flashNotice(`AIモデルを「${modelId}」に設定しました。`);
+        settings={aiSettings}
+        onSave={(next) => {
+          setAiSettings(next);
+          flashNotice(`AI を「${PROVIDER_LABELS[next.provider]}（${modelOf(next)}）」に設定しました。`);
         }}
       />
     </div>

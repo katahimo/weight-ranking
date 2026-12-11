@@ -162,10 +162,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
     <div className="relative w-full">
       <form
         onSubmit={handleFormSubmit}
-        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white border-2 border-[#DECFA8] rounded-2xl p-2.5 focus-within:border-[#E8731A] transition-colors"
+        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-white border-2 border-[#B7C8C1] rounded-2xl p-2.5 focus-within:border-[#245E4F] transition-colors"
       >
         <div className="relative flex-1 flex items-center min-w-0">
-          <Search className="w-5 h-5 text-[#6B6257] ml-3 shrink-0" aria-hidden="true" />
+          <Search className="w-5 h-5 text-[#55625D] ml-3 shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -182,7 +182,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 : 'しらべたい ものの なまえを いれてね（マイクでも はなせるよ）'
             }
             disabled={isLoading}
-            className="w-full px-3 py-3 text-lg lg:text-xl font-bold text-[#2A2A2A] placeholder:text-[#9A8F7E] placeholder:font-medium bg-transparent focus:outline-none min-w-0"
+            className="w-full px-3 py-3 text-lg lg:text-xl font-bold text-[#1E2A26] placeholder:text-[#87938E] placeholder:font-medium bg-transparent focus:outline-none min-w-0"
             aria-label="重さを調べることば"
           />
         </div>
@@ -196,8 +196,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             aria-label={isListening ? '音声認識をとめる' : 'マイクで話す'}
             className={`inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-base transition-all cursor-pointer whitespace-nowrap shrink-0 min-h-[48px] ${
               isListening
-                ? 'bg-[#D23A44] text-white ring-4 ring-[#D23A44]/25'
-                : 'bg-[#FFF3DC] text-[#B8540A] border border-[#F0C88C] hover:bg-[#FFE6BE]'
+                ? 'bg-[#C8323C] text-white ring-4 ring-[#C8323C]/25'
+                : 'bg-[#E4EFEA] text-[#184237] border border-[#F2C45E] hover:bg-[#FDF3D8]'
             }`}
           >
             {isListening ? (
@@ -216,7 +216,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           <button
             type="submit"
             disabled={isLoading || !query.trim()}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#E8731A] hover:bg-[#D1610D] disabled:bg-[#DFD3BA] disabled:text-[#8E8372] text-white font-extrabold text-base lg:text-lg transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap shrink-0 min-h-[48px]"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#245E4F] hover:bg-[#184237] disabled:bg-[#D5E0DB] disabled:text-[#87938E] text-white font-extrabold text-base lg:text-lg transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap shrink-0 min-h-[48px]"
           >
             <span>
               <RubyText text="しらべる" />
@@ -229,7 +229,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       {(voiceError || errorMessage) && (
         <div
           role="alert"
-          className="mt-2.5 px-4 py-2.5 rounded-xl bg-[#FDF0F0] border border-[#EBC2C5] text-[#B22630] text-sm font-bold flex flex-wrap items-center justify-between gap-3"
+          className="mt-2.5 px-4 py-2.5 rounded-xl bg-[#FBEDEE] border border-[#EBC2C5] text-[#9E2530] text-sm font-bold flex flex-wrap items-center justify-between gap-3"
         >
           <span>{voiceError || errorMessage}</span>
           {!voiceError && errorMessage && onRetry && (
@@ -237,7 +237,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               type="button"
               onClick={onRetry}
               disabled={isLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#D23A44] hover:bg-[#B22630] text-white text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C8323C] hover:bg-[#9E2530] text-white text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>もういちど ためす</span>

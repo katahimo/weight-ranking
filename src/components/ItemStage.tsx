@@ -29,7 +29,7 @@ interface ItemStageProps {
   loadingQuery: string;
 }
 
-const CONFETTI_COLORS = ['#E8731A', '#D23A44', '#2C6FC2', '#22874A', '#F5B82E', '#9333EA'];
+const CONFETTI_COLORS = ['#245E4F', '#C8323C', '#2A5D84', '#2E7A4E', '#F5B82E', '#9333EA'];
 
 export const ItemStage: React.FC<ItemStageProps> = ({
   item,
@@ -60,13 +60,13 @@ export const ItemStage: React.FC<ItemStageProps> = ({
   // Loading state while AI estimates an unknown word
   if (isLoading) {
     return (
-      <section className="rounded-2xl border-2 border-[#E2D5B9] bg-[#FFF8E8] p-8 lg:p-12 min-h-[520px] flex flex-col items-center justify-center text-center gap-6">
-        <div className="w-20 h-20 rounded-full border-4 border-[#E8731A]/25 border-t-[#E8731A] animate-spin" />
+      <section className="rounded-2xl border-2 border-[#D5E0DB] bg-white p-8 lg:p-12 min-h-[520px] flex flex-col items-center justify-center text-center gap-6">
+        <div className="w-20 h-20 rounded-full border-4 border-[#245E4F]/25 border-t-[#245E4F] animate-spin" />
         <div className="space-y-2">
-          <h2 className="text-2xl lg:text-3xl font-bold text-[#2A2A2A]">
+          <h2 className="text-2xl lg:text-3xl font-bold text-[#1E2A26]">
             「{loadingQuery}」の <RubyText text="重{おも}さを しらべています…" />
           </h2>
-          <p className="text-base text-[#6B6257]">
+          <p className="text-base text-[#55625D]">
             <RubyText text="じしょに ないので、AIが おおよその 重{おも}さを 計算{けいさん}しています" />
           </p>
         </div>
@@ -77,46 +77,46 @@ export const ItemStage: React.FC<ItemStageProps> = ({
   // Empty classroom welcome screen modeled after the attached HTML's intro & 1kg milk carton slides
   if (!item) {
     return (
-      <section className="rounded-2xl border-2 border-[#E2D5B9] bg-[#FFF8E8] p-7 lg:p-10 min-h-[520px] flex flex-col justify-between gap-8">
+      <section className="rounded-2xl border-2 border-[#D5E0DB] bg-white p-7 lg:p-10 min-h-[520px] flex flex-col justify-between gap-8">
         <div className="space-y-4">
-          <p className="text-sm font-bold text-[#E8731A] tracking-wide">
+          <p className="text-sm font-bold text-[#245E4F] tracking-wide">
             <RubyText text="小学校{しょうがっこう} 低学年{ていがくねん}むけ 重{おも}さ教材{きょうざい}" />
           </p>
-          <h2 className="text-3xl lg:text-5xl font-extrabold text-[#2A2A2A] leading-tight text-balance">
+          <h2 className="text-3xl lg:text-5xl font-extrabold text-[#1E2A26] leading-tight text-balance">
             <RubyText text="いろいろな ものの 重{おも}さを しらべよう！" />
           </h2>
-          <p className="text-lg lg:text-xl text-[#6B6257] leading-relaxed max-w-2xl">
+          <p className="text-lg lg:text-xl text-[#55625D] leading-relaxed max-w-2xl">
             <RubyText text="マイクで 話{はな}したり、ことばを 入{い}れたりすると、kg（キログラム）の 4マス表{ひょう}で 重{おも}さが わかるよ。どんどん 入{い}れて ランキングを つくろう！" />
           </p>
         </div>
 
         {/* 1kg reference callout with verified public stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="rounded-xl bg-white border border-[#E2D5B9] p-5 flex items-center gap-5">
+          <div className="rounded-xl bg-white border border-[#D5E0DB] p-5 flex items-center gap-5">
             <div className="text-6xl shrink-0" aria-hidden="true">🥛</div>
             <div>
-              <div className="text-sm font-bold text-[#6B6257]">
+              <div className="text-sm font-bold text-[#55625D]">
                 <RubyText text="1kgの めやす（食品成分表{しょくひんせいぶんひょう}より）" />
               </div>
-              <div className="text-xl lg:text-2xl font-extrabold text-[#2A2A2A] mt-0.5">
+              <div className="text-xl lg:text-2xl font-extrabold text-[#1E2A26] mt-0.5">
                 <RubyText text="1Lの 牛乳{ぎゅうにゅう}パック 1本{ぽん}" />
               </div>
-              <div className="font-num text-2xl font-extrabold text-[#D23A44] mt-1">
+              <div className="font-num text-2xl font-extrabold text-[#C8323C] mt-1">
                 <RubyText text="やく 1.06 kg" />
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl bg-white border border-[#E2D5B9] p-5 flex items-center gap-5">
+          <div className="rounded-xl bg-white border border-[#D5E0DB] p-5 flex items-center gap-5">
             <div className="text-6xl shrink-0" aria-hidden="true">🧒</div>
             <div>
-              <div className="text-sm font-bold text-[#6B6257]">
+              <div className="text-sm font-bold text-[#55625D]">
                 <RubyText text="小学{しょうがく}1年生{ねんせい}の平均{へいきん}（文部科学省{もんぶかがくしょう}）" />
               </div>
-              <div className="text-xl lg:text-2xl font-extrabold text-[#2A2A2A] mt-0.5">
+              <div className="text-xl lg:text-2xl font-extrabold text-[#1E2A26] mt-0.5">
                 <RubyText text="牛乳{ぎゅうにゅう}パック やく 20本{ぽん}ぶん" />
               </div>
-              <div className="font-num text-2xl font-extrabold text-[#2C6FC2] mt-1">
+              <div className="font-num text-2xl font-extrabold text-[#2A5D84] mt-1">
                 <RubyText text="やく 21.5 kg" />
               </div>
             </div>
@@ -124,14 +124,14 @@ export const ItemStage: React.FC<ItemStageProps> = ({
         </div>
 
         {/* Non-spoiling baseline start action */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E2D5B9]">
-          <p className="text-sm lg:text-base font-bold text-[#6B6257]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#D5E0DB]">
+          <p className="text-sm lg:text-base font-bold text-[#55625D]">
             <RubyText text="うえの らんに 自由{じゆう}に ことばを 入{い}れて スタートしよう！" />
           </p>
           <button
             type="button"
             onClick={() => onQuickPick('牛乳パック')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#DECFA8] text-[#2A2A2A] font-bold text-sm lg:text-base hover:border-[#E8731A] hover:bg-[#FFF3DC] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#B7C8C1] text-[#1E2A26] font-bold text-sm lg:text-base hover:border-[#245E4F] hover:bg-[#E4EFEA] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
           >
             <span className="text-xl" aria-hidden="true">🥛</span>
             <span>
@@ -169,7 +169,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
       className={`rounded-2xl border-2 overflow-hidden relative p-6 lg:p-9 min-h-[520px] flex flex-col justify-between gap-6 transition-colors duration-300 ${
         isSpace
           ? 'space-stage border-[#3A4A80]'
-          : 'bg-[#FFF8E8] border-[#E2D5B9] text-[#2A2A2A]'
+          : 'bg-white border-[#D5E0DB] text-[#1E2A26]'
       }`}
     >
       {/* Confetti Celebration Layer on New #1 or Heavier Record */}
@@ -209,7 +209,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
             className={`w-24 h-24 lg:w-28 lg:h-28 rounded-2xl flex items-center justify-center text-6xl lg:text-7xl shrink-0 border-2 ${
               isSpace
                 ? 'bg-[#1B2650] border-[#4A5E9E]'
-                : 'bg-white border-[#E5D7B8]'
+                : 'bg-white border-[#D5E0DB]'
             }`}
             aria-hidden="true"
           >
@@ -225,12 +225,12 @@ export const ItemStage: React.FC<ItemStageProps> = ({
                         ? 'text-[#FFC94D]'
                         : isLightestMode
                           ? 'text-[#1E8FB3]'
-                          : 'text-[#D23A44]'
+                          : 'text-[#C8323C]'
                       : isSpace
-                        ? 'text-[#FFB36B]'
+                        ? 'text-[#F2C45E]'
                         : isLightestMode
-                          ? 'text-[#2C6FC2]'
-                          : 'text-[#E8731A]'
+                          ? 'text-[#2A5D84]'
+                          : 'text-[#245E4F]'
                   }`}
                 >
                   {rank === 1 && <Trophy className="w-4 h-4 shrink-0" />}
@@ -254,10 +254,10 @@ export const ItemStage: React.FC<ItemStageProps> = ({
                           ? 'text-[#FFC94D]'
                           : isLightestMode
                             ? 'text-[#1E8FB3]'
-                            : 'text-[#B8540A]'
+                            : 'text-[#184237]'
                         : isSpace
                           ? 'text-[#AEB8DA]'
-                          : 'text-[#6B6257]'
+                          : 'text-[#55625D]'
                     }`}
                   >
                     <RubyText
@@ -273,7 +273,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
               {item.isEstimated ? (
                 <span
                   className={`inline-flex items-center gap-1 font-bold ${
-                    isSpace ? 'text-[#86C8FF]' : 'text-[#2C6FC2]'
+                    isSpace ? 'text-[#86C8FF]' : 'text-[#2A5D84]'
                   }`}
                 >
                   <Sparkles className="w-4 h-4 shrink-0" />
@@ -282,7 +282,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
               ) : (
                 <span
                   className={`inline-flex items-center gap-1 font-bold ${
-                    isSpace ? 'text-[#8EE0A6]' : 'text-[#22874A]'
+                    isSpace ? 'text-[#8EE0A6]' : 'text-[#2E7A4E]'
                   }`}
                 >
                   <BookOpen className="w-4 h-4 shrink-0" />
@@ -296,7 +296,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
             </h2>
             <p
               className={`text-base lg:text-xl mt-1 leading-relaxed ${
-                isSpace ? 'text-[#AEB8DA]' : 'text-[#6B6257]'
+                isSpace ? 'text-[#AEB8DA]' : 'text-[#55625D]'
               }`}
             >
               <RubyText text={item.sub} />
@@ -316,16 +316,16 @@ export const ItemStage: React.FC<ItemStageProps> = ({
                   ? 'bg-[#FFC94D]/15 border-[#FFC94D] text-[#FFC94D]'
                   : latestEvent.sortOrder === 'lightest'
                     ? 'bg-[#1E8FB3] border-[#157291] text-white'
-                    : 'bg-[#D23A44] border-[#B22630] text-white'
+                    : 'bg-[#C8323C] border-[#9E2530] text-white'
                 : latestEvent.type === 'category-record'
                   ? isSpace
                     ? 'bg-[#8EE0A6]/15 border-[#8EE0A6] text-[#8EE0A6]'
-                    : 'bg-[#22874A] border-[#1A6B39] text-white'
+                    : 'bg-[#2E7A4E] border-[#24623D] text-white'
                   : isSpace
                     ? 'bg-[#86C8FF]/15 border-[#86C8FF] text-[#86C8FF]'
                     : latestEvent.sortOrder === 'lightest'
-                      ? 'bg-[#2C6FC2] border-[#1F5498] text-white'
-                      : 'bg-[#E8731A] border-[#C75D0E] text-white'
+                      ? 'bg-[#2A5D84] border-[#1F5498] text-white'
+                      : 'bg-[#245E4F] border-[#184237] text-white'
             }`}
           >
             <div className="text-lg lg:text-xl font-extrabold whitespace-nowrap">
@@ -370,7 +370,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
           <div className="flex flex-col items-center justify-center text-center gap-6 py-8">
             <p
               className={`text-3xl lg:text-5xl font-extrabold leading-relaxed ${
-                isSpace ? 'text-[#86C8FF]' : 'text-[#2C6FC2]'
+                isSpace ? 'text-[#86C8FF]' : 'text-[#2A5D84]'
               }`}
             >
               <RubyText text="なんkgかな？ よそうしよう！" />
@@ -378,7 +378,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
             <button
               type="button"
               onClick={onReveal}
-              className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-[#E8731A] hover:bg-[#D4620D] text-white text-2xl font-extrabold shadow-sm active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-[#245E4F] hover:bg-[#184237] text-white text-2xl font-extrabold shadow-sm active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
             >
               <Eye className="w-7 h-7" />
               <span>
@@ -388,18 +388,20 @@ export const ItemStage: React.FC<ItemStageProps> = ({
           </div>
         ) : (
           <div className="w-full flex flex-col items-center gap-5">
-            {/* 4-cell Place Value Number Grid */}
-            <NumberGrid
-              weight={item.weight}
-              space={isSpace}
-              animateKey={`${item.id}-${latestEvent?.timestamp ?? 'static'}`}
-            />
+            {/* 4-cell Place Value Number Grid: 算数ノートの 1 ページとして方眼の上に置く */}
+            <div className={isSpace ? 'w-full flex justify-center' : 'notebook-page w-full flex justify-center'}>
+              <NumberGrid
+                weight={item.weight}
+                space={isSpace}
+                animateKey={`${item.id}-${latestEvent?.timestamp ?? 'static'}`}
+              />
+            </div>
 
             {/* Giant Japanese Reading */}
             <div className="text-center">
               <div
                 className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight break-words ${
-                  isSpace ? 'text-[#FFC94D]' : 'text-[#D23A44]'
+                  isSpace ? 'text-[#FFC94D]' : 'text-[#C8323C] redpen-answer'
                 }`}
               >
                 <RubyText text={display.readingRuby} />
@@ -410,7 +412,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
               {display.subHelperRuby && (
                 <div
                   className={`text-lg lg:text-xl font-bold mt-1.5 ${
-                    isSpace ? 'text-[#86C8FF]' : 'text-[#2C6FC2]'
+                    isSpace ? 'text-[#86C8FF]' : 'text-[#2A5D84]'
                   }`}
                 >
                   （<RubyText text={display.subHelperRuby} />）
@@ -421,13 +423,13 @@ export const ItemStage: React.FC<ItemStageProps> = ({
             {/* Unboxed Digit & Worksheet Info Line */}
             <div
               className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-base lg:text-lg font-bold ${
-                isSpace ? 'text-[#AEB8DA]' : 'text-[#6B6257]'
+                isSpace ? 'text-[#AEB8DA]' : 'text-[#55625D]'
               }`}
             >
               {stats.isSubOneGram ? (
                 <>
                   <span>
-                    <span className={isSpace ? 'text-[#FFB36B]' : 'text-[#E8731A]'}>
+                    <span className={isSpace ? 'text-[#F2C45E]' : 'text-[#245E4F]'}>
                       <RubyText text="分母{ぶんぼ}の 0が " />
                       <b className="font-num text-xl">{stats.fractionZeros}</b>こ
                     </span>
@@ -440,7 +442,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
               ) : stats.isSubOneKg ? (
                 <>
                   <span>
-                    <span className={isSpace ? 'text-[#FFB36B]' : 'text-[#E8731A]'}>
+                    <span className={isSpace ? 'text-[#F2C45E]' : 'text-[#245E4F]'}>
                       0が <b className="font-num text-xl">{stats.zeroCount}</b>こ
                     </span>
                   </span>
@@ -452,7 +454,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
               ) : (
                 <>
                   <span>
-                    <span className={isSpace ? 'text-[#FFB36B]' : 'text-[#E8731A]'}>
+                    <span className={isSpace ? 'text-[#F2C45E]' : 'text-[#245E4F]'}>
                       0が <b className="font-num text-xl">{stats.zeroCount}</b>こ
                     </span>
                   </span>
@@ -471,7 +473,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
               <div className="w-full pt-3 flex flex-col items-center gap-2.5 text-center">
                 <div
                   className={`text-xl lg:text-2xl font-extrabold leading-relaxed ${
-                    isSpace ? 'text-[#8EE0A6]' : 'text-[#22874A]'
+                    isSpace ? 'text-[#8EE0A6]' : 'text-[#2E7A4E]'
                   }`}
                 >
                   <RubyText text={item.comparisonText} />
@@ -497,12 +499,12 @@ export const ItemStage: React.FC<ItemStageProps> = ({
       {/* Bottom Source / Estimation Provenance Bar */}
       <div
         className={`relative z-10 pt-4 border-t flex flex-wrap items-center justify-between gap-3 text-sm ${
-          isSpace ? 'border-[#2E3C70] text-[#AEB8DA]' : 'border-[#E2D5B9] text-[#6B6257]'
+          isSpace ? 'border-[#2E3C70] text-[#AEB8DA]' : 'border-[#D5E0DB] text-[#55625D]'
         }`}
       >
         {item.isEstimated ? (
           <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-            <div className={`font-bold flex items-center gap-1.5 ${isSpace ? 'text-[#86C8FF]' : 'text-[#2C6FC2]'}`}>
+            <div className={`font-bold flex items-center gap-1.5 ${isSpace ? 'text-[#86C8FF]' : 'text-[#2A5D84]'}`}>
               <Sparkles className="w-4 h-4 shrink-0" />
               <span>
                 <RubyText text="AIによる 独自推定{どくじすいてい}（おおよその 重{おも}さです）" />
@@ -528,7 +530,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
                 className={`inline-flex items-center gap-1 text-xs font-bold underline underline-offset-2 whitespace-nowrap shrink-0 transition-colors ${
                   isSpace
                     ? 'text-[#86C8FF] hover:text-white'
-                    : 'text-[#2C6FC2] hover:text-[#1D4F91]'
+                    : 'text-[#2A5D84] hover:text-[#1D4F91]'
                 }`}
               >
                 <span>出典URL</span>
@@ -546,7 +548,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors whitespace-nowrap shrink-0 ${
               isSpace
                 ? 'bg-[#1B2650] border-[#4A5E9E] text-[#86C8FF] hover:bg-[#25346B] hover:text-white'
-                : 'bg-white border-[#DECFA8] text-[#2A2A2A] hover:border-[#2C6FC2] hover:text-[#2C6FC2]'
+                : 'bg-white border-[#B7C8C1] text-[#1E2A26] hover:border-[#2A5D84] hover:text-[#2A5D84]'
             }`}
           >
             <Search className="w-3.5 h-3.5 shrink-0" />
@@ -562,11 +564,11 @@ export const ItemStage: React.FC<ItemStageProps> = ({
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isSavedInDict
                   ? isSpace
-                    ? 'bg-[#22874A]/25 text-[#8EE0A6] cursor-default'
-                    : 'bg-[#22874A]/15 text-[#22874A] cursor-default'
+                    ? 'bg-[#2E7A4E]/25 text-[#8EE0A6] cursor-default'
+                    : 'bg-[#2E7A4E]/15 text-[#2E7A4E] cursor-default'
                   : isSpace
-                    ? 'bg-[#2C6FC2] hover:bg-[#3A82DB] text-white'
-                    : 'bg-white border border-[#2C6FC2] text-[#2C6FC2] hover:bg-[#2C6FC2] hover:text-white'
+                    ? 'bg-[#2A5D84] hover:bg-[#3A82DB] text-white'
+                    : 'bg-white border border-[#2A5D84] text-[#2A5D84] hover:bg-[#2A5D84] hover:text-white'
               }`}
             >
               {isSavedInDict ? (

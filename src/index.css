@@ -1,16 +1,36 @@
 @import "tailwindcss";
 
+/*
+ * 配色: 算数ノート(方眼紙と罫線)を地にし、操作色は katahimo.com と同じ葉緑、
+ * 記録更新の印は山吹、答えの数字は先生の赤ペン色にする。
+ */
+@theme {
+  --color-paper: #F5F8F6;
+  --color-paper-2: #FAFCFB;
+  --color-cream: #EAF1ED;
+  --color-line: #D5E0DB;
+  --color-line-strong: #B7C8C1;
+  --color-ink: #1E2A26;
+  --color-sub: #55625D;
+  --color-muted: #87938E;
+  --color-accent: #245E4F;
+  --color-accent-ink: #184237;
+  --color-accent-soft: #E4EFEA;
+  --color-sun: #E9AA33;
+  --color-sun-soft: #FDF3D8;
+  --color-redpen: #C8323C;
+  --color-danger: #C8323C;
+  --color-danger-soft: #FBEDEE;
+  --color-ok: #2E7A4E;
+  --color-ok-soft: #E7F2EB;
+}
+
 :root {
-  --bg-paper: #FFF8E8;
-  --bg-surface: #FFFFFF;
-  --bg-muted: #F3EAD5;
-  --ink: #2A2A2A;
-  --sub: #6B6257;
-  --border-warm: #E2D5B9;
-  --orange: #E8731A;
-  --blue: #2C6FC2;
-  --red: #D23A44;
-  --green: #22874A;
+  --bg-paper: var(--color-paper);
+  --ink: var(--color-ink);
+  --sub: var(--color-sub);
+  --grid-step: 24px;
+  --grid-line: rgba(36, 94, 79, 0.07);
   --font-textbook: "UD Digi Kyokasho NK-B", "UD デジタル 教科書体 NK-B", "UD Digi Kyokasho N-B", "UD デジタル 教科書体 N-B", "BIZ UDPGothic", "M PLUS Rounded 1c", "Yu Gothic UI", "Meiryo", sans-serif;
   --font-num: "M PLUS Rounded 1c", "Segoe UI", Arial, sans-serif;
 }
@@ -21,6 +41,46 @@ body {
   color: var(--ink);
   font-family: var(--font-textbook);
   -webkit-font-smoothing: antialiased;
+}
+
+/* 方眼ノートの地紙。マス目は位取り表の 1 マスと同じ考え方で、内容の邪魔をしない濃さにとどめる */
+body {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-step) var(--grid-step);
+  background-position: -1px -1px;
+}
+
+/* 位取り表を載せる「ノートの 1 ページ」。地紙より濃い方眼で、表のマスと視覚的につなげる */
+.notebook-page {
+  padding: 28px 20px 22px;
+  border-radius: 10px;
+  background-color: var(--color-paper-2);
+  background-image:
+    linear-gradient(rgba(36, 94, 79, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36, 94, 79, 0.13) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: center center;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+/* 答えの数字に、先生が赤ペンで引く下線をつける */
+.redpen-answer {
+  text-decoration-line: underline;
+  text-decoration-color: rgba(200, 50, 60, 0.32);
+  text-decoration-thickness: 5px;
+  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: none;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-sun-soft);
 }
 
 ruby rt {

@@ -41,29 +41,29 @@ interface RankingBoardProps {
 }
 
 const HEAVY_BAR_COLORS = [
-  '#D23A44',
+  '#C8323C',
   '#E05A3A',
-  '#E8731A',
-  '#F2A33A',
+  '#245E4F',
+  '#E9AA33',
   '#7BA82E',
-  '#22874A',
+  '#2E7A4E',
   '#1E8FB3',
-  '#2C6FC2',
+  '#2A5D84',
   '#5B4BB8',
   '#8A3FA6',
 ];
 
 const LIGHT_BAR_COLORS = [
   '#1E8FB3',
-  '#2C6FC2',
-  '#22874A',
+  '#2A5D84',
+  '#2E7A4E',
   '#5B4BB8',
   '#7BA82E',
   '#8A3FA6',
-  '#F2A33A',
-  '#E8731A',
+  '#E9AA33',
+  '#245E4F',
   '#E05A3A',
-  '#D23A44',
+  '#C8323C',
 ];
 
 export const RankingBoard: React.FC<RankingBoardProps> = ({
@@ -129,19 +129,19 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
   const barPalette = isLightestMode ? LIGHT_BAR_COLORS : HEAVY_BAR_COLORS;
 
   return (
-    <aside className="rounded-2xl border-2 border-[#E2D5B9] bg-white flex flex-col overflow-hidden h-full min-h-[520px]">
+    <aside className="rounded-2xl border-2 border-[#D5E0DB] bg-white flex flex-col overflow-hidden h-full min-h-[520px]">
       {/* Header, Sort Mode Switch & Category Scope Filter */}
-      <div className="p-4 border-b border-[#EDE3CC] bg-[#FFFBF2] flex flex-col gap-3">
+      <div className="p-4 border-b border-[#E3ECE7] bg-[#FAFCFB] flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Trophy
-              className={`w-5 h-5 shrink-0 ${isLightestMode ? 'text-[#1E8FB3]' : 'text-[#E8731A]'}`}
+              className={`w-5 h-5 shrink-0 ${isLightestMode ? 'text-[#1E8FB3]' : 'text-[#245E4F]'}`}
             />
-            <h2 className="text-base lg:text-lg font-extrabold text-[#2A2A2A] truncate">
+            <h2 className="text-base lg:text-lg font-extrabold text-[#1E2A26] truncate">
               <RubyText text={boardTitleRuby} />
             </h2>
           </div>
-          <span className="font-num text-xs sm:text-sm font-bold text-[#6B6257] whitespace-nowrap shrink-0">
+          <span className="font-num text-xs sm:text-sm font-bold text-[#55625D] whitespace-nowrap shrink-0">
             {activeScope === 'all'
               ? `${entries.length}こ`
               : `${visibleEntries.length} / ${entries.length}こ`}
@@ -149,15 +149,15 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
         </div>
 
         {/* Sort Order Switch: 大きい順 (重い順) vs 小さい順 (軽い順) */}
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F3EAD5]">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EAF1ED]">
           <button
             type="button"
             onClick={() => onChangeSortOrder('heaviest')}
             aria-pressed={sortOrder === 'heaviest'}
             className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${
               sortOrder === 'heaviest'
-                ? 'bg-white text-[#D23A44] shadow-xs'
-                : 'text-[#6B6257] hover:text-[#2A2A2A]'
+                ? 'bg-white text-[#C8323C] shadow-xs'
+                : 'text-[#55625D] hover:text-[#1E2A26]'
             }`}
           >
             <ArrowDownWideNarrow className="w-4 h-4 shrink-0" />
@@ -172,7 +172,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
             className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${
               sortOrder === 'lightest'
                 ? 'bg-white text-[#1E8FB3] shadow-xs'
-                : 'text-[#6B6257] hover:text-[#2A2A2A]'
+                : 'text-[#55625D] hover:text-[#1E2A26]'
             }`}
           >
             <ArrowUpNarrowWide className="w-4 h-4 shrink-0" />
@@ -191,8 +191,8 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
             onClick={() => onChangeScope('all')}
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
               activeScope === 'all'
-                ? 'bg-[#2A2A2A] border-[#2A2A2A] text-white'
-                : 'bg-white border-[#DECFA8] text-[#2A2A2A] hover:border-[#E8731A]'
+                ? 'bg-[#1E2A26] border-[#1E2A26] text-white'
+                : 'bg-white border-[#B7C8C1] text-[#1E2A26] hover:border-[#245E4F]'
             }`}
           >
             <span>総合</span>
@@ -213,10 +213,10 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                   isActive
                     ? isLightestMode
                       ? 'bg-[#1E8FB3] border-[#1E8FB3] text-white'
-                      : 'bg-[#E8731A] border-[#E8731A] text-white'
+                      : 'bg-[#245E4F] border-[#245E4F] text-white'
                     : count > 0
-                      ? 'bg-white border-[#DECFA8] text-[#2A2A2A] hover:border-[#E8731A]'
-                      : 'bg-[#FAF4E6] border-[#EDE3CC] text-[#9A8F7E] hover:text-[#6B6257]'
+                      ? 'bg-white border-[#B7C8C1] text-[#1E2A26] hover:border-[#245E4F]'
+                      : 'bg-[#FAFCFB] border-[#E3ECE7] text-[#87938E] hover:text-[#55625D]'
                 }`}
               >
                 <span>{CATEGORY_SHORT_LABELS[cat]}</span>
@@ -230,9 +230,9 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
       {/* Unified Ranking + Staircase Bar Chart Body */}
       <div className="flex-1 overflow-y-auto p-3 max-h-[540px]">
         {visibleEntries.length === 0 ? (
-          <div className="h-full min-h-[240px] flex flex-col items-center justify-center text-center px-5 py-8 text-[#6B6257] gap-3">
+          <div className="h-full min-h-[240px] flex flex-col items-center justify-center text-center px-5 py-8 text-[#55625D] gap-3">
             <div className="text-4xl" aria-hidden="true">⚖️</div>
-            <p className="text-base font-bold text-[#2A2A2A]">
+            <p className="text-base font-bold text-[#1E2A26]">
               {activeScope === 'all' ? (
                 <RubyText text="まだ なにも はいっていません" />
               ) : (
@@ -255,7 +255,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
           </div>
         ) : (
           <div className="space-y-2">
-            <p className="text-[11px] font-bold text-[#6B6257] px-1">
+            <p className="text-[11px] font-bold text-[#55625D] px-1">
               {isLightestMode ? (
                 <RubyText text="軽{かる}いじゅん・グラフが 短{みじか}いほど 軽{かる}いよ（けた数{すう}くらべ）" />
               ) : (
@@ -279,17 +279,17 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                     ? rank === 1
                       ? 'bg-[#1E8FB3] text-white'
                       : rank === 2
-                        ? 'bg-[#2C6FC2] text-white'
+                        ? 'bg-[#2A5D84] text-white'
                         : rank === 3
-                          ? 'bg-[#22874A] text-white'
-                          : 'bg-[#F3EAD5] text-[#6B6257]'
+                          ? 'bg-[#2E7A4E] text-white'
+                          : 'bg-[#EAF1ED] text-[#55625D]'
                     : rank === 1
-                      ? 'bg-[#D23A44] text-white'
+                      ? 'bg-[#C8323C] text-white'
                       : rank === 2
-                        ? 'bg-[#E8731A] text-white'
+                        ? 'bg-[#245E4F] text-white'
                         : rank === 3
-                          ? 'bg-[#2C6FC2] text-white'
-                          : 'bg-[#F3EAD5] text-[#6B6257]';
+                          ? 'bg-[#2A5D84] text-white'
+                          : 'bg-[#EAF1ED] text-[#55625D]';
 
                   return (
                     <motion.li
@@ -306,10 +306,10 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                         isSelected
                           ? isLightestMode
                             ? 'border-[#1E8FB3] bg-[#F2FAFD]'
-                            : 'border-[#E8731A] bg-[#FFF8E8]'
+                            : 'border-[#245E4F] bg-[#F5F8F6]'
                           : isJustAdded
-                            ? 'border-[#F0A35E] bg-[#FFFBF2]'
-                            : 'border-[#EFE6D2] bg-white hover:border-[#DECFA8]'
+                            ? 'border-[#E9AA33] bg-[#FAFCFB]'
+                            : 'border-[#EAF1ED] bg-white hover:border-[#B7C8C1]'
                       }`}
                     >
                       <div className="p-2.5 pr-9">
@@ -328,13 +328,13 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                               {entry.item.emoji}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <div className="font-bold text-sm text-[#2A2A2A] truncate">
+                              <div className="font-bold text-sm text-[#1E2A26] truncate">
                                 <RubyText text={entry.item.name} />
                               </div>
-                              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#6B6257]">
+                              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#55625D]">
                                 <span
                                   className={`font-num font-extrabold ${
-                                    isLightestMode ? 'text-[#1E8FB3]' : 'text-[#D23A44]'
+                                    isLightestMode ? 'text-[#1E8FB3]' : 'text-[#C8323C]'
                                   }`}
                                 >
                                   {formatWeightCompactPlain(entry.item.weight)}
@@ -342,7 +342,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                                 {activeScope === 'all' && (
                                   <>
                                     <span aria-hidden="true">·</span>
-                                    <span className="text-[#8C8170] font-medium">
+                                    <span className="text-[#87938E] font-medium">
                                       {CATEGORY_SHORT_LABELS[entry.item.category] ??
                                         CATEGORY_LABELS[entry.item.category]}
                                     </span>
@@ -351,7 +351,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                                 {entry.item.isEstimated && (
                                   <>
                                     <span aria-hidden="true">·</span>
-                                    <span className="inline-flex items-center gap-0.5 text-[#2C6FC2] font-bold">
+                                    <span className="inline-flex items-center gap-0.5 text-[#2A5D84] font-bold">
                                       <Sparkles className="w-3 h-3" />
                                       AI推定
                                     </span>
@@ -362,7 +362,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                           </div>
 
                           {/* Integrated Staircase Weight Bar */}
-                          <div className="w-full h-2.5 bg-[#F3EAD5] rounded-r-md overflow-hidden">
+                          <div className="w-full h-2.5 bg-[#EAF1ED] rounded-r-md overflow-hidden">
                             <motion.div
                               layout
                               initial={{ scaleX: 0 }}
@@ -381,7 +381,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                           type="button"
                           onClick={() => onRemoveEntry(entry.entryId)}
                           aria-label={`${entry.item.plainName}をランキングから消す`}
-                          className="absolute right-2 top-2.5 p-1.5 rounded-lg text-[#9A8F7E] hover:text-[#D23A44] hover:bg-[#FDF0F0] transition-colors cursor-pointer"
+                          className="absolute right-2 top-2.5 p-1.5 rounded-lg text-[#87938E] hover:text-[#C8323C] hover:bg-[#FBEDEE] transition-colors cursor-pointer"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -396,7 +396,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
       </div>
 
       {/* Footer Actions: Export / Import / Clear */}
-      <div className="p-3 border-t border-[#EDE3CC] bg-[#FFFBF2]">
+      <div className="p-3 border-t border-[#E3ECE7] bg-[#FAFCFB]">
         <input
           ref={fileInputRef}
           type="file"
@@ -407,15 +407,15 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
         />
 
         {confirmClear ? (
-          <div className="flex items-center justify-between gap-2 bg-[#FDF0F0] border border-[#EBC2C5] rounded-xl px-3 py-2">
-            <span className="text-xs font-bold text-[#B22630]">
+          <div className="flex items-center justify-between gap-2 bg-[#FBEDEE] border border-[#EBC2C5] rounded-xl px-3 py-2">
+            <span className="text-xs font-bold text-[#9E2530]">
               ぜんぶ けしますか？
             </span>
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="px-2.5 py-1.5 rounded-lg bg-white border border-[#DECFA8] text-xs font-bold text-[#2A2A2A] hover:bg-[#FFF8E8] cursor-pointer whitespace-nowrap"
+                className="px-2.5 py-1.5 rounded-lg bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:bg-[#F5F8F6] cursor-pointer whitespace-nowrap"
               >
                 やめる
               </button>
@@ -425,7 +425,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                   onClearAll();
                   setConfirmClear(false);
                 }}
-                className="px-2.5 py-1.5 rounded-lg bg-[#D23A44] text-xs font-bold text-white hover:bg-[#B22630] cursor-pointer whitespace-nowrap"
+                className="px-2.5 py-1.5 rounded-lg bg-[#C8323C] text-xs font-bold text-white hover:bg-[#9E2530] cursor-pointer whitespace-nowrap"
               >
                 けす
               </button>
@@ -437,7 +437,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
               type="button"
               onClick={onExport}
               disabled={entries.length === 0}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#DECFA8] text-xs font-bold text-[#2A2A2A] hover:border-[#2C6FC2] hover:text-[#2C6FC2] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:border-[#2A5D84] hover:text-[#2A5D84] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span>書き出し</span>
@@ -445,7 +445,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#DECFA8] text-xs font-bold text-[#2A2A2A] hover:border-[#22874A] hover:text-[#22874A] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:border-[#2E7A4E] hover:text-[#2E7A4E] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Upload className="w-3.5 h-3.5 shrink-0" />
               <span>読み込み</span>
@@ -454,7 +454,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
               type="button"
               onClick={() => setConfirmClear(true)}
               disabled={entries.length === 0}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#DECFA8] text-xs font-bold text-[#B22630] hover:border-[#D23A44] hover:bg-[#FDF0F0] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#9E2530] hover:border-[#C8323C] hover:bg-[#FBEDEE] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
             >
               <Trash2 className="w-3.5 h-3.5 shrink-0" />
               <span>クリア</span>

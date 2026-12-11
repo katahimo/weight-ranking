@@ -20,15 +20,15 @@ export const BigNumbersModal: React.FC<BigNumbersModalProps> = ({ open, onClose 
       onClick={onClose}
     >
       <div
-        className="bg-[#FFF8E8] border-2 border-[#E2D5B9] rounded-2xl max-w-5xl w-full max-h-[88vh] overflow-y-auto p-6 lg:p-8 shadow-xl"
+        className="bg-white border-2 border-[#D5E0DB] rounded-2xl max-w-5xl w-full max-h-[88vh] overflow-y-auto p-6 lg:p-8 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
-            <h2 id="big-numbers-title" className="text-2xl lg:text-4xl font-extrabold text-[#2A2A2A]">
+            <h2 id="big-numbers-title" className="text-2xl lg:text-4xl font-extrabold text-[#1E2A26]">
               <RubyText text="大{おお}きな 数{かず}の なまえ" />
             </h2>
-            <p className="text-base text-[#6B6257] mt-1">
+            <p className="text-base text-[#55625D] mt-1">
               <RubyText text="1の あとに 0が いくつ ならぶかな？（4けたごとに かわるよ）" />
             </p>
           </div>
@@ -36,7 +36,7 @@ export const BigNumbersModal: React.FC<BigNumbersModalProps> = ({ open, onClose 
             type="button"
             onClick={onClose}
             aria-label="とじる"
-            className="p-2.5 rounded-xl bg-white border border-[#E2D5B9] text-[#2A2A2A] hover:bg-[#F3EAD5] transition-colors cursor-pointer shrink-0"
+            className="p-2.5 rounded-xl bg-white border border-[#D5E0DB] text-[#1E2A26] hover:bg-[#EAF1ED] transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -47,11 +47,11 @@ export const BigNumbersModal: React.FC<BigNumbersModalProps> = ({ open, onClose 
             <div
               key={kanji}
               className={`bg-white rounded-xl border-2 p-4 flex flex-col items-center justify-center text-center min-h-[124px] ${
-                idx >= 13 ? 'border-[#E8731A]' : 'border-[#E2D5B9]'
+                idx >= 13 ? 'border-[#245E4F]' : 'border-[#D5E0DB]'
               }`}
             >
               <div
-                className={`font-extrabold text-[#2A2A2A] leading-snug ${
+                className={`font-extrabold text-[#1E2A26] leading-snug ${
                   kanji.length === 1
                     ? 'text-4xl'
                     : kanji.length === 3
@@ -61,7 +61,7 @@ export const BigNumbersModal: React.FC<BigNumbersModalProps> = ({ open, onClose 
               >
                 <RubyText text={`${kanji}{${kana}}`} />
               </div>
-              <div className="font-num text-sm font-bold text-[#E8731A] mt-2">
+              <div className="font-num text-sm font-bold text-[#245E4F] mt-2">
                 0が {zeros}こ
               </div>
             </div>

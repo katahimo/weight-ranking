@@ -56,10 +56,10 @@ const FourCellBlocks: React.FC<FourCellBlocksProps> = ({
   const stepMs = Math.min(60, 1100 / Math.max(1, totalAnimChars));
   let reverseIdx = intDigits.length;
 
-  const borderColor = space ? 'border-[#C9D2F0]' : 'border-[#2A2A2A]';
-  const cellDivider = space ? 'border-[#3A4A80]' : 'border-[#C4B89E]';
-  const cellBg = space ? 'bg-[#1B2650] text-white' : 'bg-white text-[#2A2A2A]';
-  const blankBg = space ? 'bg-[#141D40]' : 'bg-[#F1E9D6]';
+  const borderColor = space ? 'border-[#C9D2F0]' : 'border-[#1E2A26]';
+  const cellDivider = space ? 'border-[#3A4A80]' : 'border-[#B7C8C1]';
+  const cellBg = space ? 'bg-[#1B2650] text-white' : 'bg-white text-[#1E2A26]';
+  const blankBg = space ? 'bg-[#141D40]' : 'bg-[#EAF1ED]';
 
   return (
     <>
@@ -127,7 +127,7 @@ const FourCellBlocks: React.FC<FourCellBlocksProps> = ({
           <div className="flex flex-col items-center">
             <div
               className={`whitespace-nowrap font-bold leading-snug mb-1 min-h-[1.45em] ${
-                space ? 'text-[#AEB8DA]' : 'text-[#6B6257]'
+                space ? 'text-[#AEB8DA]' : 'text-[#55625D]'
               }`}
               style={{ fontSize: `${Math.max(11, unitFontSize - 2)}px` }}
             >
@@ -179,9 +179,9 @@ export const NumberGrid: React.FC<NumberGridProps> = ({
   // Case 1: Sub-1g fraction display (e.g. 1/1000 g, 2/100億 g, 1/100溝 g)
   if (display.kind === 'g-fraction' && display.fraction) {
     const { numerator, denominatorDigits, denominatorPow10 } = display.fraction;
-    const borderColor = space ? 'border-[#C9D2F0]' : 'border-[#2A2A2A]';
-    const barColor = space ? 'bg-[#C9D2F0]' : 'bg-[#2A2A2A]';
-    const cellBg = space ? 'bg-[#1B2650] text-white' : 'bg-white text-[#2A2A2A]';
+    const borderColor = space ? 'border-[#C9D2F0]' : 'border-[#1E2A26]';
+    const barColor = space ? 'bg-[#C9D2F0]' : 'bg-[#1E2A26]';
+    const cellBg = space ? 'bg-[#1B2650] text-white' : 'bg-white text-[#1E2A26]';
     const numCellW = compact ? 28 : 48;
     const numCellH = Math.round(numCellW * 1.18);
     const numFontSize = Math.round(numCellW * 0.68);

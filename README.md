@@ -2,7 +2,7 @@
 
 小学校1・2年生向けの算数・理科・総合の授業で使える、**身の回りのものから生き物・乗り物・自然・宇宙まで「重さ（kg）」を比べてランキング化する**学習アプリです。
 
-子どもたちの「これって何キロくらい？」という発言をキーボードや音声入力でそのまま入力でき、出典付きの辞書データ（240件以上）または Gemini AI による推定で即座に重さを表示し、重い順・軽い順にグラフ付きでランキング化します。
+子どもたちの「これって何キロくらい？」という発言をキーボードや音声入力でそのまま入力でき、出典付きの辞書データ（240件以上）または AI(Gemini / Claude)による推定で即座に重さを表示し、重い順・軽い順にグラフ付きでランキング化します。
 
 ---
 
@@ -25,90 +25,66 @@
   - **よそうモード**：重さを隠した状態で登場させ、みんなで予想してから答え合わせ
   - **データ管理（辞書編集）**：240件以上の登録データの閲覧・検索・編集・新規追加・初期化に対応
   - **出典リンク & Google検索リンク**：各アイテムに公的機関・一次情報への出典URLと、すぐに写真や解説を見られる Google検索リンクを併記
-- **AI推定 & AIモデル設定**
-  - 辞書にないものはサーバー経由で Gemini API が重さを推定（ふりがな付き説明・身近なものとの比較も自動生成）
-  - 画面の「AIモデル」設定から、利用可能な Gemini モデル一覧を取得して使用するモデルを選択可能（選択内容はブラウザの `localStorage` に保存、デフォルトは軽量な `gemini-3.5-flash-lite`）
+- **AI推定(Gemini / Claude)**
+  - 辞書にないものは、選択した AI(Gemini または Claude)が重さを推定する(ふりがな付き説明・身近なものとの比較も生成)
+  - 画面右上の「AIせってい」で、使う AI・API キー・モデルを設定する。設定はブラウザの `localStorage` に保存する
+  - 既定のモデルは Gemini が `gemini-3.5-flash-lite`、Claude が `claude-opus-5-5`(推論量 `low`)。モデル一覧は各社 API から取得して選べる
 
 ---
 
-## 技術スタック
+## 公開先
 
-- **フロントエンド**：React 19, TypeScript, Vite, Tailwind CSS v4, Motion, Lucide Icons
-- **バックエンド**：Node.js, Express, TypeScript (`tsx`)
-- **AI SDK**：`@google/genai`（サーバーサイド専用）
-- **データ保存**：辞書編集・ランキング・選択モデルはブラウザの `localStorage` に保存
+https://omosa.katahimo.com/ (GitHub Pages。main への push で `.github/workflows/pages.yml` が公開する)
 
 ---
 
-## セットアップ方法（ローカル実行）
+## 構成
 
-### 1. 事前準備
+サーバーを持たない静的サイト。AI の呼び出しはブラウザから各社 API へ直接行う。
 
-- Node.js 20 以上
-- Gemini API キー（[Google AI Studio](https://aistudio.google.com/apikey) から取得可能）
+| 項目 | 内容 |
+| --- | --- |
+| フロントエンド | React 19, TypeScript, Vite, Tailwind CSS v4, Motion, Lucide Icons |
+| AI SDK | `@google/genai`(Gemini)、`@anthropic-ai/sdk`(Claude、`dangerouslyAllowBrowser` でブラウザから呼ぶ)、`zod`(応答の型) |
+| データ保存 | 辞書編集・ランキング・AI 設定(API キーを含む)はブラウザの `localStorage` |
+| 推定結果のキャッシュ | 同じ語・同じモデルの推定はページを開いている間メモリに保持し、API を再度呼ばない |
 
-### 2. インストール
+### API キーの扱い
+
+- API キーは利用者のブラウザの `localStorage` にだけ保存し、Google(generativelanguage.googleapis.com)または Anthropic(api.anthropic.com)へ直接送る。このサイトの配信元には送らない
+- 同じブラウザで開いたページのスクリプトからは読み取れる。共用端末では授業後に「AIせってい」でキーを削除する
+- 利用料金は各キーの持ち主に請求される。Claude は Claude Console、Gemini は Google AI Studio で利用上限を設定しておく
+
+---
+
+## ローカルで動かす
+
+Node.js 20 以上が必要。
 
 ```bash
-git clone <このリポジトリのURL>
-cd <リポジトリ名>
 npm install
-```
-
-### 3. 環境変数の設定
-
-`.env.example` をコピーして `.env` を作成し、ご自身の `GEMINI_API_KEY` を設定します。
-
-```bash
-cp .env.example .env
-```
-
-`.env` の内容：
-
-```env
-GEMINI_API_KEY="ここに取得したGemini APIキーを入力"
-```
-
-> **セキュリティ上の注意**
-> - `.env` は `.gitignore` に含まれており、GitHub へはアップロードされません。
-> - API キーはブラウザ（`localStorage` 等）には保存せず、サーバー（`server.ts`）側でのみ読み込む構成になっています。
-
-### 4. 開発サーバーの起動
-
-```bash
 npm run dev
 ```
 
-ブラウザで `http://localhost:3000` を開くとアプリが表示されます。
+http://localhost:3000 を開き、「AIせってい」で API キーを入れる。.env は使わない。
 
-### 5. 本番ビルドと起動
-
-```bash
-npm run build
-NODE_ENV=production npm start
-```
-
----
-
-## API エンドポイント（サーバー側）
-
-| メソッド | パス | 説明 |
-| --- | --- | --- |
-| `GET` | `/api/models` | 利用可能な Gemini テキスト生成モデル一覧を取得（`?refresh=1` でキャッシュ更新） |
-| `POST` | `/api/estimate-weight` | `{ query, model? }` を受け取り、重さ（kg）と低学年向け説明を JSON で推定 |
-
-※ サーバーには同一クエリのインメモリキャッシュ（最大500件）と、IP ごとの簡易レート制限（1分あたり15回）が組み込まれています。
+| コマンド | 内容 |
+| --- | --- |
+| `npm run dev` | 開発サーバーを起動(ポート 3000) |
+| `npm run build` | `dist/` に静的ファイルを出力 |
+| `npm run preview` | ビルド結果をポート 3000 で確認 |
+| `npm run lint` | TypeScript の型検査 |
 
 ---
 
 ## 主なディレクトリ構成
 
 ```text
-├── server.ts                         # Express サーバー & Gemini API プロキシ
+├── .github/workflows/pages.yml       # GitHub Pages への公開
 ├── index.html                        # HTML エントリポイント
-├── .env.example                      # 環境変数テンプレート
 └── src/
     ├── App.tsx                       # アプリ本体・状態管理
+    ├── ai/                           # AI 推定(settings / gemini / claude / 応答スキーマ)
     ├── types.ts                      # 共通型定義
     ├── components/
     │   ├── SearchBar.tsx             # テキスト・音声入力バー
@@ -117,7 +93,7 @@ NODE_ENV=production npm start
     │   ├── RankingBoard.tsx          # 総合・分野別ランキング & 重さのかいだん
     │   ├── DictionaryManager.tsx     # 辞書データの閲覧・追加・編集・削除
     │   ├── BigNumbersModal.tsx       # 大きな数のなまえ早見表
-    │   ├── AiModelSettingsModal.tsx  # Gemini モデル一覧取得・選択モーダル
+    │   ├── AiModelSettingsModal.tsx  # AI・APIキー・モデルの設定画面
     │   └── RubyText.tsx              # 「漢字{ふりがな}」パーサー
     ├── data/
     │   ├── defaultItems.ts           # 基本辞書データ（出典付き）
@@ -127,11 +103,3 @@ NODE_ENV=production npm start
         └── sound.ts                  # Web Audio API 効果音・ファンファーレ
 ```
 
----
-
-## npm スクリプト
-
-- `npm run dev`：開発サーバーを起動（ポート `3000`）
-- `npm run build`：フロントエンドを `dist/` にビルド
-- `npm start`：本番モードでサーバーを起動
-- `npm run lint`：TypeScript の型チェック（`tsc --noEmit`）を実行

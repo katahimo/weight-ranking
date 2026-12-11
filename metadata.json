@@ -1,6 +1,0 @@
-{
-  "name": "ものとその重さ ランキング",
-  "description": "小学生低学年向けの重さ教材。音声や文字で入れたものの重さをkgの4マス位取り表で表示し、重さランキングや階段グラフを楽しく学べます。",
-  "requestFramePermissions": ["microphone"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
