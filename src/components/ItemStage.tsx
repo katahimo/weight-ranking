@@ -2,6 +2,7 @@ import React from 'react';
 import { BookOpen, BookmarkPlus, Check, ExternalLink, Eye, Search, Sparkles, Trophy } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { RankEvent, RankingSortOrder, WeightItem } from '../types';
+import { counterOf } from '../data/counters';
 import { CATEGORY_RUBY_LABELS, CATEGORY_SHORT_LABELS } from '../data/defaultItems';
 import {
   buildGoogleSearchUrl,
@@ -144,7 +145,8 @@ export const ItemStage: React.FC<ItemStageProps> = ({
   }
 
   const isSpace = Boolean(item.space);
-  const display = describeWeightDisplay(item.weight);
+  const counter = counterOf(item);
+  const display = describeWeightDisplay(item.weight, counter);
   const stats = getWeightDigitStats(item.weight);
   const showAnswer = !isGuessMode || isRevealed;
   const isLightestMode = sortOrder === 'lightest';
@@ -391,6 +393,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
             {/* 4-cell Place Value Number Grid: 算数ノートの 1 ページとして方眼の上に置く */}
             <div className={isSpace ? 'w-full flex justify-center' : 'notebook-page w-full flex justify-center'}>
               <NumberGrid
+                counter={counter}
                 weight={item.weight}
                 space={isSpace}
                 animateKey={`${item.id}-${latestEvent?.timestamp ?? 'static'}`}
@@ -411,7 +414,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
                     )}
                     <RubyText text={display.readingRuby} />
                     <span className="text-2xl sm:text-3xl lg:text-4xl ml-1">
-                      こ あつまると <span className="font-num">1g</span>
+                      <RubyText text={counter} /> あつまると <span className="font-num">1g</span>
                     </span>
                   </>
                 ) : (
@@ -444,9 +447,9 @@ export const ItemStage: React.FC<ItemStageProps> = ({
                 <>
                   <span>
                     <span className={isSpace ? 'text-[#F2C45E]' : 'text-[#245E4F]'}>
-                      <RubyText text="こ数{すう}は " />
+                      <RubyText text="あつめる 数{かず}は " />
                       <b className="font-num text-xl">{stats.integerDigits}</b>
-                      <RubyText text="けたの 数{かず}" />
+けた
                     </span>
                   </span>
                   <span aria-hidden="true">·</span>

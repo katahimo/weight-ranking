@@ -113,6 +113,7 @@ function aiPayloadToWeightItem(payload: AiEstimatePayload, originalQuery: string
     weight,
     space: isSpace,
     comparisonText: payload.comparisonWithRuby?.trim() || undefined,
+    counter: payload.counterWithRuby?.trim() || undefined,
     source: 'AIによる独自推定（参考値）',
     isEstimated: true,
     estimateReason: payload.estimateReason?.trim() || undefined,

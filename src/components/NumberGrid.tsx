@@ -14,6 +14,8 @@ interface NumberGridProps {
   space?: boolean;
   compact?: boolean;
   animateKey?: string;
+  /** 1g 未満のときの数え方(ふりがな記法) */
+  counter?: string;
 }
 
 interface FourCellBlocksProps {
@@ -173,8 +175,9 @@ export const NumberGrid: React.FC<NumberGridProps> = ({
   space = false,
   compact = false,
   animateKey,
+  counter = 'こ',
 }) => {
-  const display = describeWeightDisplay(weight);
+  const display = describeWeightDisplay(weight, counter);
 
   // Case 1: 1g 未満は、何こ あつまると 1g になるかを位取り表で表す
   if (display.kind === 'g-count' && display.count) {
@@ -190,7 +193,7 @@ export const NumberGrid: React.FC<NumberGridProps> = ({
           className="font-bold leading-none pb-2 pl-1 whitespace-nowrap"
           style={{ fontSize: `${unitPx}px` }}
         >
-          こで <span className="font-num font-extrabold">1g</span>
+          <RubyText text={counter} />で <span className="font-num font-extrabold">1g</span>
         </div>
       </div>
     );

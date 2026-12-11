@@ -11,6 +11,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { counterOf } from '../data/counters';
 import { CATEGORY_LABELS } from '../data/defaultItems';
 import type { ItemCategory, WeightItem, WeightValue } from '../types';
 import {
@@ -51,6 +52,7 @@ interface EditorFormState {
   digits: string;
   space: boolean;
   comparisonText: string;
+  counter: string;
   source: string;
   sourceUrl: string;
   isEstimated: boolean;
@@ -80,6 +82,7 @@ function itemToForm(item: WeightItem): EditorFormState {
     digits: String(item.weight.digits ?? 9),
     space: Boolean(item.space),
     comparisonText: item.comparisonText ?? '',
+    counter: item.counter ?? '',
     source: item.source,
     sourceUrl: item.sourceUrl ?? '',
     isEstimated: item.isEstimated,
@@ -100,6 +103,7 @@ function createEmptyForm(): EditorFormState {
     digits: '10',
     space: false,
     comparisonText: '',
+    counter: '',
     source: '先生・クラスで登録',
     sourceUrl: '',
     isEstimated: false,
@@ -193,6 +197,7 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
       weight,
       space: editingForm.space,
       comparisonText: editingForm.comparisonText.trim() || undefined,
+      counter: editingForm.counter.trim() || undefined,
       source: editingForm.source.trim() || '先生・クラスで登録',
       sourceUrl: /^https?:\/\//i.test(editingForm.sourceUrl.trim())
         ? editingForm.sourceUrl.trim()
@@ -338,7 +343,7 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                     </div>
                   </td>
                   <td className="py-3 px-4 font-num font-extrabold text-[#C8323C] whitespace-nowrap">
-                    {formatWeightCompactPlain(item.weight)}
+                    {formatWeightCompactPlain(item.weight, counterOf(item))}
                   </td>
                   <td className="py-3 px-4 text-xs font-bold text-[#55625D] whitespace-nowrap">
                     {CATEGORY_LABELS[item.category] ?? item.category}
@@ -617,7 +622,11 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
 
                 {previewWeight && (
                   <div className="pt-2 border-t border-[#EAF1ED] overflow-x-auto">
-                    <NumberGrid weight={previewWeight} compact />
+                    <NumberGrid
+                      weight={previewWeight}
+                      compact
+                      counter={counterOf({ id: editingForm.id, counter: editingForm.counter })}
+                    />
                   </div>
                 )}
               </div>
@@ -691,6 +700,19 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                   value={editingForm.comparisonText}
                   onChange={(e) => setEditingForm({ ...editingForm, comparisonText: e.target.value })}
                   placeholder="例: 牛乳{ぎゅうにゅう}パック 20本{ぽん}ぶん"
+                  className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#B7C8C1] text-sm font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#55625D] mb-1">
+                  数え方（任意・漢字&#123;ふりがな&#125; OK。1gより 軽いときの「何匹 あつまると 1g」に使う）
+                </label>
+                <input
+                  type="text"
+                  value={editingForm.counter}
+                  onChange={(e) => setEditingForm({ ...editingForm, counter: e.target.value })}
+                  placeholder={`例: 匹{ひき}、枚{まい}、本{ほん}、つぶ（空なら「${stripRuby(counterOf({ id: editingForm.id }))}」）`}
                   className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#B7C8C1] text-sm font-bold"
                 />
               </div>

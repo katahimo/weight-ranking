@@ -34,6 +34,8 @@ export interface WeightItem {
   space?: boolean;
   /** Easy comparison text with ruby syntax */
   comparisonText?: string;
+  /** 数え方(ふりがな記法。例 "匹{ひき}")。1g 未満の「何匹 あつまると 1g」に使う。なければ "こ" */
+  counter?: string;
   /** Optional comparison icon emoji & repeat count (like attached HTML cmp icons) */
   comparisonIcon?: string;
   comparisonCount?: number;

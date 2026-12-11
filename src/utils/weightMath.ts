@@ -206,7 +206,7 @@ function countPerGram(grams: number): WeightCountInfo {
  * - 1 g <= w < 1 kg: g unit
  * - < 1 g: 何こ あつまると 1g になるか(例 "1万こで 1g")
  */
-export function describeWeightDisplay(weight: WeightValue): WeightDisplayInfo {
+export function describeWeightDisplay(weight: WeightValue, counter = 'こ'): WeightDisplayInfo {
   if (weight.mode === 'decimal') {
     const kg = weight.decimalKg ?? 0;
     if (kg > 0 && kg < 1) {
@@ -243,7 +243,7 @@ export function describeWeightDisplay(weight: WeightValue): WeightDisplayInfo {
         kind: 'g-count',
         readingRuby: count.readingRuby,
         unit: 'g',
-        compactPlain: `${count.approx ? 'やく ' : ''}${stripRuby(count.readingRuby)}こで 1g`,
+        compactPlain: `${count.approx ? 'やく ' : ''}${stripRuby(count.readingRuby)}${stripRuby(counter)}で 1g`,
         count,
       };
     }
@@ -261,8 +261,8 @@ export function describeWeightDisplay(weight: WeightValue): WeightDisplayInfo {
 /**
  * Returns a plain-text compact reading (without ruby braces) for tables/ranking rows.
  */
-export function formatWeightCompactPlain(weight: WeightValue): string {
-  return describeWeightDisplay(weight).compactPlain;
+export function formatWeightCompactPlain(weight: WeightValue, counter?: string): string {
+  return describeWeightDisplay(weight, counter).compactPlain;
 }
 
 /**
