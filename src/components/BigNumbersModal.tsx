@@ -81,7 +81,17 @@ export const BigNumbersModal: React.FC<BigNumbersModalProps> = ({ open, onClose 
           <table className="big-zeros border-separate border-spacing-0 mx-auto my-4 sm:my-5">
             <thead>
               <tr>
-                <th scope="col" className="big-zeros-name sticky left-0 top-0 z-20 bg-white" />
+                <th
+                  scope="col"
+                  className="big-zeros-name sticky left-0 top-0 z-20 bg-white align-bottom text-[#55625D] font-bold"
+                >
+                  <span className="big-zeros-head-label flex items-end justify-between gap-3">
+                    <span>なまえ</span>
+                    <span>
+                      <RubyText text="0の 数{かず}" />
+                    </span>
+                  </span>
+                </th>
                 {Array.from({ length: GROUP_COUNT }, (_, col) => {
                   const [kanji, kana] = GROUP_LABELS[GROUP_COUNT - 1 - col];
                   return (
@@ -106,12 +116,15 @@ export const BigNumbersModal: React.FC<BigNumbersModalProps> = ({ open, onClose 
                       scope="row"
                       className="big-zeros-name sticky left-0 z-10 bg-white text-left font-normal group-hover:bg-[#F5F8F6]"
                     >
-                      <span className="flex items-baseline justify-between gap-3">
+                      <span className="flex items-end justify-between gap-3">
                         <span className="text-lg sm:text-xl font-extrabold text-[#1E2A26] leading-none whitespace-nowrap">
                           <RubyText text={`${kanji}{${kana}}`} />
                         </span>
-                        <span className="text-xs font-bold text-[#245E4F] whitespace-nowrap">
-                          0が <span className="font-num">{zeros}</span>こ
+                        <span
+                          className="font-num text-xl sm:text-2xl font-extrabold text-[#245E4F] leading-none tabular-nums"
+                          aria-label={`0が ${zeros}こ`}
+                        >
+                          {zeros}
                         </span>
                       </span>
                     </th>

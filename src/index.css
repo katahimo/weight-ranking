@@ -84,6 +84,12 @@ body {
   min-width: 150px;
   padding: 2px 14px 2px 16px;
 }
+.big-zeros-head-label {
+  padding-bottom: 6px;
+  font-size: 13px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
 .big-zeros-head {
   padding: 0 var(--group-gap) 6px 0;
   font-size: 13px;
