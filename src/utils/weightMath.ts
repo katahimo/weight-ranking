@@ -104,13 +104,50 @@ export function unitLabelRuby(unitIndex: number): string {
   return `${kanji}{${kana}}`;
 }
 
+export interface WeightFractionInfo {
+  numerator: number;
+  denominatorPow10: number;
+  denominatorDigits: string;
+  denominatorRuby: string;
+  denominatorPlain: string;
+}
+
+export interface WeightDisplayInfo {
+  kind: 'kg' | 'g' | 'g-fraction';
+  /** Reading with ruby syntax WITHOUT unit (e.g. "5972𥝱{じょ}", "300", "1/1000", "2/100億{おく}") */
+  readingRuby: string;
+  unit: 'kg' | 'g';
+  /** Plain compact display WITH unit (e.g. "5972𥝱 kg", "300 g", "1/1000 g", "2/100億 g") */
+  compactPlain: string;
+  gramsValue?: number;
+  fraction?: WeightFractionInfo;
+  subHelperRuby?: string;
+}
+
+/**
+ * Formats 10^pow10 (pow10 >= 1) in Japanese place-value notation with ruby.
+ * Examples:
+ *  - 1  -> "10"
+ *  - 3  -> "1000"
+ *  - 4  -> "1万{まん}"
+ *  - 10 -> "100億{おく}"
+ *  - 12 -> "1兆{ちょう}"
+ *  - 34 -> "100溝{こう}"
+ */
+export function formatPowerOfTenJapaneseRuby(pow10: number): string {
+  const k = Math.max(1, Math.round(pow10));
+  const unitIdx = Math.floor(k / 4);
+  const rem = k % 4;
+  const prefix = String(10 ** rem);
+  if (unitIdx === 0) return prefix;
+  if (unitIdx < JAPANESE_UNITS.length) {
+    return `${prefix}${unitLabelRuby(unitIdx)}`;
+  }
+  return `10の${k}乗{じょう}`;
+}
+
 /**
  * Produces the kid-friendly Japanese reading (with ruby syntax) of the weight in kg.
- * Examples:
- *  - 160 -> "160"
- *  - 190000 -> "19万{まん}"
- *  - 5972 * 10^21 -> "5972𥝱{じょ}"
- *  - 0.3 -> "0.3"
  */
 export function formatWeightReadingRuby(weight: WeightValue): string {
   if (weight.mode === 'decimal') {
@@ -130,27 +167,102 @@ export function formatWeightReadingRuby(weight: WeightValue): string {
 }
 
 /**
- * Returns a plain-text compact reading (without ruby braces) for tables/ranking rows.
+ * Unified display descriptor:
+ * - >= 1 kg: kg with Japanese large-number units
+ * - 1 g <= w < 1 kg: g unit
+ * - < 1 g: 1-significant-digit fraction in g (e.g. "1/1000 g", "2/100億 g", "1/1兆 g")
  */
-export function formatWeightCompactPlain(weight: WeightValue): string {
-  return stripRuby(formatWeightReadingRuby(weight)) + ' kg';
+export function describeWeightDisplay(weight: WeightValue): WeightDisplayInfo {
+  if (weight.mode === 'decimal') {
+    const kg = weight.decimalKg ?? 0;
+    if (kg > 0 && kg < 1) {
+      const grams = kg * 1000;
+      if (grams >= 1) {
+        const rounded =
+          grams >= 100
+            ? Number(grams.toFixed(1))
+            : grams >= 10
+              ? Number(grams.toFixed(1))
+              : Number(grams.toFixed(2));
+        if (rounded >= 1000) {
+          return {
+            kind: 'kg',
+            readingRuby: '1',
+            unit: 'kg',
+            compactPlain: '1 kg',
+          };
+        }
+        const gStr = String(rounded);
+        return {
+          kind: 'g',
+          readingRuby: gStr,
+          unit: 'g',
+          compactPlain: `${gStr} g`,
+          gramsValue: rounded,
+          subHelperRuby: `${toPlainDecimalString(kg)} kg（1kgは 1000g）`,
+        };
+      }
+
+      // < 1 g: express with 1 significant digit as numerator / 10^k g
+      const expStr = grams.toExponential(0);
+      const [digitPart, expPart] = expStr.split('e');
+      const numerator = Math.max(1, Math.min(9, parseInt(digitPart, 10) || 1));
+      const negExp = -parseInt(expPart, 10);
+
+      if (!Number.isFinite(negExp) || negExp <= 0) {
+        return {
+          kind: 'g',
+          readingRuby: '1',
+          unit: 'g',
+          compactPlain: '1 g',
+          gramsValue: 1,
+          subHelperRuby: `${toPlainDecimalString(kg)} kg（1kgは 1000g）`,
+        };
+      }
+
+      const denominatorRuby = formatPowerOfTenJapaneseRuby(negExp);
+      const denominatorPlain = stripRuby(denominatorRuby);
+      const denominatorDigits = negExp <= 71 ? '1' + '0'.repeat(negExp) : '';
+      const readingRuby = `${numerator}/${denominatorRuby}`;
+
+      return {
+        kind: 'g-fraction',
+        readingRuby,
+        unit: 'g',
+        compactPlain: `${numerator}/${denominatorPlain} g`,
+        fraction: {
+          numerator,
+          denominatorPow10: negExp,
+          denominatorDigits,
+          denominatorRuby,
+          denominatorPlain,
+        },
+        subHelperRuby: `1gを ${denominatorRuby}こに わけた ${numerator}こぶん`,
+      };
+    }
+  }
+
+  const readingRuby = formatWeightReadingRuby(weight);
+  return {
+    kind: 'kg',
+    readingRuby,
+    unit: 'kg',
+    compactPlain: `${stripRuby(readingRuby)} kg`,
+  };
 }
 
 /**
- * For light items (< 1kg), returns a friendly gram/milligram helper string like "300 g" or "3 mg".
+ * Returns a plain-text compact reading (without ruby braces) for tables/ranking rows.
+ */
+export function formatWeightCompactPlain(weight: WeightValue): string {
+  return describeWeightDisplay(weight).compactPlain;
+}
+
+/**
+ * For light items (< 1kg), returns a friendly secondary helper string (with ruby syntax).
  */
 export function getGramHelper(weight: WeightValue): string | null {
-  if (weight.mode !== 'decimal') return null;
-  const kg = weight.decimalKg ?? 0;
-  if (kg <= 0 || kg >= 1) return null;
-  const grams = kg * 1000;
-  if (grams >= 1) {
-    const rounded = Number(grams.toFixed(2));
-    return `${rounded} g`;
-  }
-  const mg = grams * 1000;
-  const roundedMg = Number(mg.toFixed(2));
-  return `${roundedMg} mg（${toPlainDecimalString(grams)} g）`;
+  return describeWeightDisplay(weight).subHelperRuby ?? null;
 }
 
 /**
@@ -160,16 +272,40 @@ export function getWeightDigitStats(weight: WeightValue): {
   integerDigits: number;
   zeroCount: number;
   isSubOneKg: boolean;
+  isSubOneGram: boolean;
+  fractionZeros: number;
 } {
+  const display = describeWeightDisplay(weight);
+  if (display.kind === 'g-fraction' && display.fraction) {
+    return {
+      integerDigits: 0,
+      zeroCount: display.fraction.denominatorPow10,
+      isSubOneKg: true,
+      isSubOneGram: true,
+      fractionZeros: display.fraction.denominatorPow10,
+    };
+  }
+  if (display.kind === 'g' && display.gramsValue !== undefined) {
+    const gStr = String(display.gramsValue);
+    const [intPart] = gStr.split('.');
+    return {
+      integerDigits: intPart.length,
+      zeroCount: [...gStr].filter((c) => c === '0').length,
+      isSubOneKg: true,
+      isSubOneGram: false,
+      fractionZeros: 0,
+    };
+  }
   if (weight.mode === 'decimal') {
-    const kg = weight.decimalKg ?? 0;
     const intPart = getIntegerDigitsString(weight);
     const fracPart = getFractionDigitsString(weight);
     const allChars = (intPart + fracPart).split('');
     return {
       integerDigits: intPart.length,
       zeroCount: allChars.filter((c) => c === '0').length,
-      isSubOneKg: kg < 1,
+      isSubOneKg: false,
+      isSubOneGram: false,
+      fractionZeros: 0,
     };
   }
   const ds = getIntegerDigitsString(weight);
@@ -177,11 +313,13 @@ export function getWeightDigitStats(weight: WeightValue): {
     integerDigits: ds.length,
     zeroCount: [...ds].filter((c) => c === '0').length,
     isSubOneKg: false,
+    isSubOneGram: false,
+    fractionZeros: 0,
   };
 }
 
 /**
- * Exact comparison between two WeightValues.
+ * Exact comparison between two WeightValues (works from 10^-100 kg neutrinos to 10^72 kg cosmos).
  * Returns > 0 if a > b, < 0 if a < b, 0 if equal.
  */
 export function compareWeights(a: WeightValue, b: WeightValue): number {
@@ -197,9 +335,11 @@ export function compareWeights(a: WeightValue, b: WeightValue): number {
   }
 
   if (!aIsInt && !bIsInt) {
-    const diff = (a.decimalKg ?? 0) - (b.decimalKg ?? 0);
-    if (Math.abs(diff) < 1e-12) return 0;
-    return diff > 0 ? 1 : -1;
+    const av = a.decimalKg ?? 0;
+    const bv = b.decimalKg ?? 0;
+    const maxAbs = Math.max(Math.abs(av), Math.abs(bv));
+    if (maxAbs === 0 || Math.abs(av - bv) <= maxAbs * 1e-9) return 0;
+    return av > bv ? 1 : -1;
   }
 
   // One is integer, one is decimal
@@ -213,7 +353,8 @@ export function compareWeights(a: WeightValue, b: WeightValue): number {
     intGreater = 1;
   } else {
     const intNum = Number(intStr);
-    if (Math.abs(intNum - decVal) < 1e-12) {
+    const maxAbs = Math.max(Math.abs(intNum), Math.abs(decVal));
+    if (maxAbs === 0 || Math.abs(intNum - decVal) <= maxAbs * 1e-9) {
       intGreater = 0;
     } else {
       intGreater = intNum > decVal ? 1 : -1;
@@ -227,7 +368,7 @@ export function compareWeights(a: WeightValue, b: WeightValue): number {
  */
 export function getLog10Weight(weight: WeightValue): number {
   if (weight.mode === 'decimal') {
-    const kg = Math.max(1e-9, weight.decimalKg ?? 1e-9);
+    const kg = Math.max(1e-100, weight.decimalKg ?? 1e-100);
     return Math.log10(kg);
   }
   const ds = getIntegerDigitsString(weight);
@@ -540,9 +681,12 @@ export function parseWeightFromString(raw: string): WeightValue {
 }
 
 /**
- * Builds a Google AI Mode search URL (udm=50) so teachers & students can inspect photos and explanations.
+ * Builds a standard Google Search URL (`https://www.google.com/search?q=<name>+%E9%87%8D%E3%81%95`)
+ * so teachers & students can immediately view search results and photos without an extra chat step.
  */
-export function buildGoogleAiSearchUrl(plainName: string): string {
-  const q = `${plainName.trim()} 重さ`;
-  return `https://www.google.com/search?udm=50&q=${encodeURIComponent(q)}`;
+export function buildGoogleSearchUrl(plainName: string): string {
+  return `https://www.google.com/search?q=${encodeURIComponent(plainName.trim())}+${encodeURIComponent('重さ')}`;
 }
+
+/** Backwards-compatible alias */
+export const buildGoogleAiSearchUrl = buildGoogleSearchUrl;

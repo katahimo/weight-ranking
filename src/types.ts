@@ -65,11 +65,14 @@ export interface RankingExportFile {
   entries: RankedEntry[];
 }
 
+export type RankingSortOrder = 'heaviest' | 'lightest';
+
 export type RankCelebrationType =
   | 'first'
   | 'new-record'
   | 'category-record'
   | 'heavier-than-prev'
+  | 'lighter-than-prev'
   | 'ranked';
 
 export interface RankEvent {
@@ -80,6 +83,7 @@ export interface RankEvent {
   categoryTotal: number;
   category: ItemCategory;
   type: RankCelebrationType;
+  sortOrder: RankingSortOrder;
   itemName: string;
   timestamp: number;
 }

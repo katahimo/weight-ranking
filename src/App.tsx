@@ -14,6 +14,7 @@ import type {
   RankEvent,
   RankedEntry,
   RankingExportFile,
+  RankingSortOrder,
   WeightItem,
   WeightValue,
 } from './types';
@@ -30,7 +31,7 @@ import {
   stripRuby,
 } from './utils/weightMath';
 
-const STORAGE_DICT_KEY = 'omosa_classroom_dictionary_v9';
+const STORAGE_DICT_KEY = 'omosa_classroom_dictionary_v10';
 const STORAGE_RANKING_KEY = 'omosa_classroom_ranking_v1';
 const STORAGE_MODEL_KEY = 'omosa_ai_model_v1';
 const DEFAULT_AI_MODEL = 'gemini-3.5-flash-lite';
@@ -136,6 +137,7 @@ export default function App() {
   const [dictionary, setDictionary] = useState<WeightItem[]>(loadStoredDictionary);
   const [ranking, setRanking] = useState<RankedEntry[]>(loadStoredRanking);
   const [rankingScope, setRankingScope] = useState<RankingScope>('all');
+  const [sortOrder, setSortOrder] = useState<RankingSortOrder>('heaviest');
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(() => {
     const initial = loadStoredRanking();
     return initial[0]?.entryId ?? null;
@@ -202,7 +204,7 @@ export default function App() {
     (type: RankCelebrationType) => {
       if (type === 'new-record' || type === 'category-record') {
         playNewRecordFanfare(soundEnabled);
-      } else if (type === 'heavier-than-prev') {
+      } else if (type === 'heavier-than-prev' || type === 'lighter-than-prev') {
         playHeavierSound(soundEnabled);
       } else {
         playRevealSound(soundEnabled);
@@ -211,7 +213,18 @@ export default function App() {
     [soundEnabled]
   );
 
-  // Add item into ranking sorted heaviest -> lightest
+  // Ranking sorted according to current direction (heaviest-first or lightest-first)
+  const sortedRanking = useMemo(() => {
+    const copy = [...ranking];
+    copy.sort((a, b) =>
+      sortOrder === 'heaviest'
+        ? compareWeights(b.item.weight, a.item.weight)
+        : compareWeights(a.item.weight, b.item.weight)
+    );
+    return copy;
+  }, [ranking, sortOrder]);
+
+  // Add item into ranking sorted according to current mode
   const addItemToRanking = useCallback(
     (item: WeightItem, askedQuery: string) => {
       // Check if same item is already in ranking
@@ -229,8 +242,8 @@ export default function App() {
         return;
       }
 
-      const prevTop = ranking[0]?.item.weight ?? null;
-      const prevCategoryEntries = ranking.filter((e) => e.item.category === item.category);
+      const prevTop = sortedRanking[0]?.item.weight ?? null;
+      const prevCategoryEntries = sortedRanking.filter((e) => e.item.category === item.category);
       const prevCategoryTop = prevCategoryEntries[0]?.item.weight ?? null;
       const prevAdded = prevAddedWeightRef.current;
 
@@ -244,20 +257,32 @@ export default function App() {
       const nextRanking = [...ranking, newEntry].sort((a, b) =>
         compareWeights(b.item.weight, a.item.weight)
       );
-      const newRank = nextRanking.findIndex((e) => e.entryId === newEntry.entryId) + 1;
-      const nextCategoryRanking = nextRanking.filter((e) => e.item.category === item.category);
+      const nextSortedForOrder = [...nextRanking].sort((a, b) =>
+        sortOrder === 'heaviest'
+          ? compareWeights(b.item.weight, a.item.weight)
+          : compareWeights(a.item.weight, b.item.weight)
+      );
+      const newRank = nextSortedForOrder.findIndex((e) => e.entryId === newEntry.entryId) + 1;
+      const nextCategoryRanking = nextSortedForOrder.filter(
+        (e) => e.item.category === item.category
+      );
       const newCategoryRank =
         nextCategoryRanking.findIndex((e) => e.entryId === newEntry.entryId) + 1;
+
+      const isBetterThan = (candidate: WeightValue, target: WeightValue) =>
+        sortOrder === 'heaviest'
+          ? compareWeights(candidate, target) > 0
+          : compareWeights(candidate, target) < 0;
 
       let eventType: RankCelebrationType = 'ranked';
       if (ranking.length === 0) {
         eventType = 'first';
-      } else if (prevTop && compareWeights(item.weight, prevTop) > 0) {
+      } else if (prevTop && isBetterThan(item.weight, prevTop)) {
         eventType = 'new-record';
-      } else if (prevCategoryTop && compareWeights(item.weight, prevCategoryTop) > 0) {
+      } else if (prevCategoryTop && isBetterThan(item.weight, prevCategoryTop)) {
         eventType = 'category-record';
-      } else if (prevAdded && compareWeights(item.weight, prevAdded) > 0) {
-        eventType = 'heavier-than-prev';
+      } else if (prevAdded && isBetterThan(item.weight, prevAdded)) {
+        eventType = sortOrder === 'heaviest' ? 'heavier-than-prev' : 'lighter-than-prev';
       }
 
       prevAddedWeightRef.current = item.weight;
@@ -269,11 +294,12 @@ export default function App() {
       setLatestEvent({
         entryId: newEntry.entryId,
         rank: newRank,
-        total: nextRanking.length,
+        total: nextSortedForOrder.length,
         categoryRank: newCategoryRank,
         categoryTotal: nextCategoryRanking.length,
         category: item.category,
         type: eventType,
+        sortOrder,
         itemName: item.plainName,
         timestamp: Date.now(),
       });
@@ -287,7 +313,7 @@ export default function App() {
         triggerEventSound(eventType);
       }
     },
-    [ranking, isGuessMode, flashNotice, soundEnabled, triggerEventSound]
+    [ranking, sortedRanking, sortOrder, isGuessMode, flashNotice, soundEnabled, triggerEventSound]
   );
 
   const handleSubmitQuery = useCallback(
@@ -478,23 +504,23 @@ export default function App() {
   };
 
   const selectedIndex = useMemo(
-    () => ranking.findIndex((e) => e.entryId === selectedEntryId),
-    [ranking, selectedEntryId]
+    () => sortedRanking.findIndex((e) => e.entryId === selectedEntryId),
+    [sortedRanking, selectedEntryId]
   );
-  const selectedEntry = selectedIndex >= 0 ? ranking[selectedIndex] : null;
+  const selectedEntry = selectedIndex >= 0 ? sortedRanking[selectedIndex] : null;
   const selectedRank = selectedIndex >= 0 ? selectedIndex + 1 : null;
 
   const { selectedCategoryRank, selectedCategoryTotal } = useMemo(() => {
     if (!selectedEntry) {
       return { selectedCategoryRank: null, selectedCategoryTotal: 0 };
     }
-    const sameCat = ranking.filter((e) => e.item.category === selectedEntry.item.category);
+    const sameCat = sortedRanking.filter((e) => e.item.category === selectedEntry.item.category);
     const catIdx = sameCat.findIndex((e) => e.entryId === selectedEntry.entryId);
     return {
       selectedCategoryRank: catIdx >= 0 ? catIdx + 1 : null,
       selectedCategoryTotal: sameCat.length,
     };
-  }, [ranking, selectedEntry]);
+  }, [sortedRanking, selectedEntry]);
 
   const isSelectedSavedInDict = useMemo(() => {
     if (!selectedEntry) return false;
@@ -660,9 +686,10 @@ export default function App() {
                 <ItemStage
                   item={selectedEntry?.item ?? null}
                   rank={selectedRank}
-                  totalRanked={ranking.length}
+                  totalRanked={sortedRanking.length}
                   categoryRank={selectedCategoryRank}
                   categoryTotal={selectedCategoryTotal}
+                  sortOrder={sortOrder}
                   isGuessMode={isGuessMode}
                   isRevealed={isRevealed}
                   onReveal={handleReveal}
@@ -681,9 +708,11 @@ export default function App() {
 
               <div className="lg:col-span-4 flex flex-col">
                 <RankingBoard
-                  entries={ranking}
+                  entries={sortedRanking}
                   activeScope={rankingScope}
                   onChangeScope={setRankingScope}
+                  sortOrder={sortOrder}
+                  onChangeSortOrder={setSortOrder}
                   selectedEntryId={selectedEntryId}
                   latestEvent={latestEvent}
                   onSelectEntry={handleSelectEntry}

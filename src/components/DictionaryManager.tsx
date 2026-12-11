@@ -14,11 +14,11 @@ import {
 import { CATEGORY_LABELS } from '../data/defaultItems';
 import type { ItemCategory, WeightItem, WeightValue } from '../types';
 import {
-  buildGoogleAiSearchUrl,
+  buildGoogleSearchUrl,
   compareWeights,
   formatWeightCompactPlain,
   normalizeJapaneseQuery,
-  normalizeWeightFromNumber,
+  parseWeightFromString,
   stripRuby,
 } from '../utils/weightMath';
 import { NumberGrid } from './NumberGrid';
@@ -113,11 +113,12 @@ function buildWeightFromForm(form: EditorFormState): WeightValue {
     const digits = Math.max(cleanM.length, Math.min(72, Number.isFinite(parsedD) ? parsedD : cleanM.length));
     return { mode: 'integer', mantissa: cleanM, digits };
   }
-  const num = parseFloat(form.simpleKg);
-  if (!Number.isFinite(num) || num <= 0) {
+  const raw = form.simpleKg.trim();
+  const num = Number(raw);
+  if (!raw || !Number.isFinite(num) || num <= 0) {
     return { mode: 'integer', mantissa: '1', digits: 1 };
   }
-  return normalizeWeightFromNumber(num);
+  return parseWeightFromString(raw);
 }
 
 export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
@@ -312,7 +313,7 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
             <thead>
               <tr className="border-b border-[#EDE3CC] bg-[#FFFBF2] text-xs font-bold text-[#6B6257]">
                 <th className="py-3.5 px-4">もの</th>
-                <th className="py-3.5 px-4">重さ (kg)</th>
+                <th className="py-3.5 px-4">重さ</th>
                 <th className="py-3.5 px-4">カテゴリ</th>
                 <th className="py-3.5 px-4">出典 / 区分</th>
                 <th className="py-3.5 px-4 text-right">そうさ</th>
@@ -364,13 +365,13 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                             </a>
                           )}
                           <a
-                            href={buildGoogleAiSearchUrl(item.plainName)}
+                            href={buildGoogleSearchUrl(item.plainName)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-[#22874A] hover:underline font-bold whitespace-nowrap"
                           >
                             <Search className="w-3 h-3 shrink-0" />
-                            <span>Google AI検索</span>
+                            <span>Google検索</span>
                             <ExternalLink className="w-3 h-3 shrink-0" />
                           </a>
                         </div>
@@ -570,12 +571,11 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                 {editingForm.weightInputMode === 'simple' ? (
                   <div>
                     <label className="block text-xs font-bold text-[#6B6257] mb-1">
-                      重さ（kg）— 小数もOK（例: 0.3, 1.2, 7500）
+                      重さ（kg）— 小数・指数もOK（例: 0.3, 1.2, 7500, 1e-18）
                     </label>
                     <input
-                      type="number"
-                      step="any"
-                      min="0.0000001"
+                      type="text"
+                      inputMode="decimal"
                       value={editingForm.simpleKg}
                       onChange={(e) => setEditingForm({ ...editingForm, simpleKg: e.target.value })}
                       className="w-full px-3.5 py-2 rounded-xl bg-[#FFFBF2] border border-[#DECFA8] font-num font-bold text-lg"

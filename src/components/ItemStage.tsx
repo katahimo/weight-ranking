@@ -1,12 +1,11 @@
 import React from 'react';
 import { BookOpen, BookmarkPlus, Check, ExternalLink, Eye, Search, Sparkles, Trophy } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import type { RankEvent, WeightItem } from '../types';
+import type { RankEvent, RankingSortOrder, WeightItem } from '../types';
 import { CATEGORY_RUBY_LABELS, CATEGORY_SHORT_LABELS } from '../data/defaultItems';
 import {
-  buildGoogleAiSearchUrl,
-  formatWeightReadingRuby,
-  getGramHelper,
+  buildGoogleSearchUrl,
+  describeWeightDisplay,
   getWeightDigitStats,
 } from '../utils/weightMath';
 import { NumberGrid } from './NumberGrid';
@@ -18,6 +17,7 @@ interface ItemStageProps {
   totalRanked: number;
   categoryRank: number | null;
   categoryTotal: number;
+  sortOrder: RankingSortOrder;
   isGuessMode: boolean;
   isRevealed: boolean;
   onReveal: () => void;
@@ -37,6 +37,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
   totalRanked,
   categoryRank,
   categoryTotal,
+  sortOrder,
   isGuessMode,
   isRevealed,
   onReveal,
@@ -53,7 +54,8 @@ export const ItemStage: React.FC<ItemStageProps> = ({
     isRevealed &&
     (latestEvent.type === 'new-record' ||
       latestEvent.type === 'category-record' ||
-      latestEvent.type === 'heavier-than-prev');
+      latestEvent.type === 'heavier-than-prev' ||
+      latestEvent.type === 'lighter-than-prev');
 
   // Loading state while AI estimates an unknown word
   if (isLoading) {
@@ -142,10 +144,10 @@ export const ItemStage: React.FC<ItemStageProps> = ({
   }
 
   const isSpace = Boolean(item.space);
-  const readingRuby = formatWeightReadingRuby(item.weight);
-  const gramHelper = getGramHelper(item.weight);
+  const display = describeWeightDisplay(item.weight);
   const stats = getWeightDigitStats(item.weight);
   const showAnswer = !isGuessMode || isRevealed;
+  const isLightestMode = sortOrder === 'lightest';
 
   // Comparison icon sizing (matching attached HTML)
   const cmpCount = Math.min(100, item.comparisonCount ?? 0);
@@ -221,14 +223,24 @@ export const ItemStage: React.FC<ItemStageProps> = ({
                     rank === 1
                       ? isSpace
                         ? 'text-[#FFC94D]'
-                        : 'text-[#D23A44]'
+                        : isLightestMode
+                          ? 'text-[#1E8FB3]'
+                          : 'text-[#D23A44]'
                       : isSpace
                         ? 'text-[#FFB36B]'
-                        : 'text-[#E8731A]'
+                        : isLightestMode
+                          ? 'text-[#2C6FC2]'
+                          : 'text-[#E8731A]'
                   }`}
                 >
                   {rank === 1 && <Trophy className="w-4 h-4 shrink-0" />}
-                  <RubyText text={`総合{そうごう} 第{だい}${rank}位{い}`} />
+                  <RubyText
+                    text={
+                      isLightestMode
+                        ? `軽{かる}い順{じゅん} 第{だい}${rank}位{い}`
+                        : `総合{そうごう} 第{だい}${rank}位{い}`
+                    }
+                  />
                   <span className="opacity-70 font-normal">（{totalRanked}こ中）</span>
                 </span>
               )}
@@ -240,7 +252,9 @@ export const ItemStage: React.FC<ItemStageProps> = ({
                       categoryRank === 1
                         ? isSpace
                           ? 'text-[#FFC94D]'
-                          : 'text-[#B8540A]'
+                          : isLightestMode
+                            ? 'text-[#1E8FB3]'
+                            : 'text-[#B8540A]'
                         : isSpace
                           ? 'text-[#AEB8DA]'
                           : 'text-[#6B6257]'
@@ -290,7 +304,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
           </div>
         </div>
 
-        {/* Celebration callout when New Overall #1, Category #1, or Heavier than previous */}
+        {/* Celebration callout when New Overall #1, Category #1, or Heavier/Lighter than previous */}
         {showCelebration && latestEvent && (
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
@@ -300,23 +314,39 @@ export const ItemStage: React.FC<ItemStageProps> = ({
               latestEvent.type === 'new-record'
                 ? isSpace
                   ? 'bg-[#FFC94D]/15 border-[#FFC94D] text-[#FFC94D]'
-                  : 'bg-[#D23A44] border-[#B22630] text-white'
+                  : latestEvent.sortOrder === 'lightest'
+                    ? 'bg-[#1E8FB3] border-[#157291] text-white'
+                    : 'bg-[#D23A44] border-[#B22630] text-white'
                 : latestEvent.type === 'category-record'
                   ? isSpace
                     ? 'bg-[#8EE0A6]/15 border-[#8EE0A6] text-[#8EE0A6]'
                     : 'bg-[#22874A] border-[#1A6B39] text-white'
                   : isSpace
                     ? 'bg-[#86C8FF]/15 border-[#86C8FF] text-[#86C8FF]'
-                    : 'bg-[#E8731A] border-[#C75D0E] text-white'
+                    : latestEvent.sortOrder === 'lightest'
+                      ? 'bg-[#2C6FC2] border-[#1F5498] text-white'
+                      : 'bg-[#E8731A] border-[#C75D0E] text-white'
             }`}
           >
             <div className="text-lg lg:text-xl font-extrabold whitespace-nowrap">
               {latestEvent.type === 'new-record' ? (
-                <RubyText text="総合{そうごう} 新{しん}1位{い} たんじょう！" />
+                latestEvent.sortOrder === 'lightest' ? (
+                  <RubyText text="いちばん 軽{かる}い 1位{い} たんじょう！" />
+                ) : (
+                  <RubyText text="総合{そうごう} 新{しん}1位{い} たんじょう！" />
+                )
               ) : latestEvent.type === 'category-record' ? (
-                <RubyText
-                  text={`${CATEGORY_SHORT_LABELS[latestEvent.category] ?? ''} 新{しん}1位{い} たんじょう！`}
-                />
+                latestEvent.sortOrder === 'lightest' ? (
+                  <RubyText
+                    text={`${CATEGORY_SHORT_LABELS[latestEvent.category] ?? ''} 軽{かる}い順{じゅん} 1位{い}！`}
+                  />
+                ) : (
+                  <RubyText
+                    text={`${CATEGORY_SHORT_LABELS[latestEvent.category] ?? ''} 新{しん}1位{い} たんじょう！`}
+                  />
+                )
+              ) : latestEvent.type === 'lighter-than-prev' ? (
+                <RubyText text="まえより 軽{かる}い！" />
               ) : (
                 <RubyText text="まえより 重{おも}い！" />
               )}
@@ -324,10 +354,10 @@ export const ItemStage: React.FC<ItemStageProps> = ({
             <div className="text-xs font-bold opacity-90 mt-0.5 whitespace-nowrap">
               {latestEvent.type === 'category-record' ? (
                 <RubyText
-                  text={`総合{そうごう} 第{だい}${latestEvent.rank}位{い} / 分野{ぶんや} 第{だい}${latestEvent.categoryRank}位{い}`}
+                  text={`全体{ぜんたい} 第{だい}${latestEvent.rank}位{い} / 分野{ぶんや} 第{だい}${latestEvent.categoryRank}位{い}`}
                 />
               ) : (
-                <RubyText text={`総合{そうごう} 第{だい}${latestEvent.rank}位{い}に 更新{こうしん}`} />
+                <RubyText text={`全体{ぜんたい} 第{だい}${latestEvent.rank}位{い}に 更新{こうしん}`} />
               )}
             </div>
           </motion.div>
@@ -368,46 +398,71 @@ export const ItemStage: React.FC<ItemStageProps> = ({
             {/* Giant Japanese Reading */}
             <div className="text-center">
               <div
-                className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight break-all ${
+                className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight break-words ${
                   isSpace ? 'text-[#FFC94D]' : 'text-[#D23A44]'
                 }`}
               >
-                <RubyText text={readingRuby} />
-                <span className="font-num text-3xl sm:text-4xl lg:text-5xl ml-2">kg</span>
+                <RubyText text={display.readingRuby} />
+                <span className="font-num text-3xl sm:text-4xl lg:text-5xl ml-2">
+                  {display.unit}
+                </span>
               </div>
-              {gramHelper && (
+              {display.subHelperRuby && (
                 <div
-                  className={`font-num text-xl lg:text-2xl font-bold mt-1.5 ${
+                  className={`text-lg lg:text-xl font-bold mt-1.5 ${
                     isSpace ? 'text-[#86C8FF]' : 'text-[#2C6FC2]'
                   }`}
                 >
-                  （やく {gramHelper}）
+                  （<RubyText text={display.subHelperRuby} />）
                 </div>
               )}
             </div>
 
-            {/* Unboxed Digit & Worksheet Info Line (mirrors HTML badges cleanly without pill clutter) */}
+            {/* Unboxed Digit & Worksheet Info Line */}
             <div
               className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-base lg:text-lg font-bold ${
                 isSpace ? 'text-[#AEB8DA]' : 'text-[#6B6257]'
               }`}
             >
-              <span>
-                <span className={isSpace ? 'text-[#FFB36B]' : 'text-[#E8731A]'}>
-                  0が <b className="font-num text-xl">{stats.zeroCount}</b>こ
-                </span>
-              </span>
-              <span aria-hidden="true">·</span>
-              {stats.isSubOneKg ? (
-                <span>
-                  <RubyText text="1kgより 軽{かる}いよ" />
-                </span>
+              {stats.isSubOneGram ? (
+                <>
+                  <span>
+                    <span className={isSpace ? 'text-[#FFB36B]' : 'text-[#E8731A]'}>
+                      <RubyText text="分母{ぶんぼ}の 0が " />
+                      <b className="font-num text-xl">{stats.fractionZeros}</b>こ
+                    </span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    <RubyText text="1gより ずっと 軽{かる}いよ" />
+                  </span>
+                </>
+              ) : stats.isSubOneKg ? (
+                <>
+                  <span>
+                    <span className={isSpace ? 'text-[#FFB36B]' : 'text-[#E8731A]'}>
+                      0が <b className="font-num text-xl">{stats.zeroCount}</b>こ
+                    </span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    <RubyText text="1kgより 軽{かる}いよ（gで あらわしたよ）" />
+                  </span>
+                </>
               ) : (
-                <span>
-                  <RubyText
-                    text={`ワークシートは ${stats.integerDigits}ばんの マスから 書{か}く（${stats.integerDigits}けた）`}
-                  />
-                </span>
+                <>
+                  <span>
+                    <span className={isSpace ? 'text-[#FFB36B]' : 'text-[#E8731A]'}>
+                      0が <b className="font-num text-xl">{stats.zeroCount}</b>こ
+                    </span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    <RubyText
+                      text={`ワークシートは ${stats.integerDigits}ばんの マスから 書{か}く（${stats.integerDigits}けた）`}
+                    />
+                  </span>
+                </>
               )}
             </div>
 
@@ -485,7 +540,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <a
-            href={buildGoogleAiSearchUrl(item.plainName)}
+            href={buildGoogleSearchUrl(item.plainName)}
             target="_blank"
             rel="noopener noreferrer"
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors whitespace-nowrap shrink-0 ${
@@ -495,7 +550,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
             }`}
           >
             <Search className="w-3.5 h-3.5 shrink-0" />
-            <span>Google AI検索</span>
+            <span>Google検索</span>
             <ExternalLink className="w-3 h-3 shrink-0 opacity-75" />
           </a>
 
