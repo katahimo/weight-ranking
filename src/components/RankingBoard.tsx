@@ -371,6 +371,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                               maxInt={maxInt}
                               maxFrac={maxFrac}
                               color={barColor}
+                              anchor={isLightestMode ? 'left' : 'right'}
                             />
                           )}
                         </button>

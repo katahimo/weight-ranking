@@ -10,12 +10,16 @@ interface DigitBarProps {
   /** 表示中の行の中で最も長い小数部のけた数 */
   maxFrac: number;
   color: string;
+  /** 'right': 一の位を右端にそろえる(重い順)。'left': 先頭のけたを左端にそろえる(軽い順) */
+  anchor: 'left' | 'right';
 }
 
 const GROUP_GAP = 2;
 const MIN_CELL = 3;
 const MAX_CELL = 15;
 const TEXT_MIN_CELL = 10;
+/** マスどうしの境目の線。全部のマスを同じ色で塗るので、けたの数が数えられるように入れる */
+const CELL_DIVIDER = 'inset 1px 0 0 rgba(255, 255, 255, 0.45)';
 
 /** 4 けたの区切りのすき間の数(整数部は一の位から、小数部は小数点から数える) */
 function gapCount(len: number): number {
@@ -23,10 +27,10 @@ function gapCount(len: number): number {
 }
 
 /**
- * 重さを 1 けた 1 マスで並べたグラフ。小数点の位置を行どうしでそろえるので、
- * 重いものほど左へ長く、軽いものほど小数点の右に 0 が多く並ぶ。
+ * 重さを 1 けた 1 マスで並べた棒グラフ。0 も含めて全部のマスを同じ色で塗るので、
+ * けた数がそのまま棒の長さになる。
  */
-export const DigitBar: React.FC<DigitBarProps> = ({ int, frac, maxInt, maxFrac, color }) => {
+export const DigitBar: React.FC<DigitBarProps> = ({ int, frac, maxInt, maxFrac, color, anchor }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
 
@@ -47,10 +51,11 @@ export const DigitBar: React.FC<DigitBarProps> = ({ int, frac, maxInt, maxFrac, 
     ? Math.max(MIN_CELL, Math.min(MAX_CELL, Math.floor((width - gaps) / Math.max(1, cols))))
     : MIN_CELL;
   const showText = cell >= TEXT_MIN_CELL;
-  const height = showText ? 16 : 10;
+  const height = showText ? 18 : 12;
 
   const renderCell = (d: string, globalIdx: number, gapBefore: boolean, isFrac: boolean) => {
-    const significant = d !== '0';
+    // 小数点の直後のマスも区切りの先頭(小数点がすき間の代わりになる)
+    const firstInGroup = globalIdx === 0 || gapBefore || globalIdx === int.length;
     return (
       <span
         key={`${isFrac ? 'f' : 'i'}-${globalIdx}`}
@@ -60,10 +65,9 @@ export const DigitBar: React.FC<DigitBarProps> = ({ int, frac, maxInt, maxFrac, 
           height,
           marginLeft: gapBefore ? GROUP_GAP : 0,
           fontSize: Math.max(9, Math.round(cell * 0.78)),
-          backgroundColor: significant ? color : '#E3ECE7',
-          color: significant ? '#fff' : '#55625D',
-          borderRadius: 2,
-          boxShadow: significant ? 'none' : 'inset 0 0 0 1px rgba(30, 42, 38, 0.14)',
+          backgroundColor: color,
+          color: '#fff',
+          boxShadow: firstInGroup ? 'none' : CELL_DIVIDER,
         }}
       >
         {showText ? d : ''}
@@ -71,45 +75,31 @@ export const DigitBar: React.FC<DigitBarProps> = ({ int, frac, maxInt, maxFrac, 
     );
   };
 
-  const intPad = maxInt - int.length;
-  const fracPad = maxFrac - frac.length;
-
   return (
     <div
       ref={ref}
-      className="w-full min-w-0 flex items-center overflow-hidden"
+      className={`w-full min-w-0 flex items-center overflow-hidden ${
+        anchor === 'right' ? 'justify-end' : 'justify-start'
+      }`}
       // 幅を中身(マスの数)から決めず、親の幅に合わせる。これがないと行が横にはみ出す
       style={{ contain: 'inline-size' }}
       aria-hidden="true"
     >
-      {/* 整数部: 右(一の位)でそろえる */}
-      {Array.from({ length: intPad }, (_, i) => {
-        const pos = maxInt - 1 - i;
-        return (
-          <span
-            key={`ip-${i}`}
-            className="shrink-0"
-            style={{ width: cell, marginLeft: i > 0 && pos % 4 === 3 ? GROUP_GAP : 0 }}
-          />
-        );
-      })}
+      {/* 整数部: 4 けたの区切りは一の位から数える */}
       {int.split('').map((d, i) => {
         const pos = int.length - 1 - i;
-        const gapBefore = intPad + i > 0 && pos % 4 === 3;
-        return renderCell(d, i, gapBefore, false);
+        return renderCell(d, i, i > 0 && pos % 4 === 3, false);
       })}
-      {hasFracCol && (
+      {frac && (
         <span
           className="shrink-0 flex items-end justify-center"
           style={{ width: pointW, height }}
         >
-          {frac && <span className="block w-[3px] h-[3px] rounded-full bg-[#1E2A26]" />}
+          <span className="block w-[3px] h-[3px] rounded-full bg-[#1E2A26]" />
         </span>
       )}
+      {/* 小数部: 4 けたの区切りは小数点から数える */}
       {frac.split('').map((d, i) => renderCell(d, int.length + i, i > 0 && i % 4 === 0, true))}
-      {Array.from({ length: fracPad }, (_, i) => (
-        <span key={`fp-${i}`} className="shrink-0" style={{ width: cell }} />
-      ))}
     </div>
   );
 };
