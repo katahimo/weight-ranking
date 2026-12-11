@@ -74,6 +74,70 @@ body {
   text-decoration-skip-ink: none;
 }
 
+/* 大きな数のなまえ: 1 と 0 を実際に並べ、一の位を右端でそろえる。4 けたずつ枠で区切る */
+.big-zeros {
+  --cell-w: 13px;
+  --cell-h: 24px;
+  --group-gap: 5px;
+}
+.big-zeros-name {
+  min-width: 150px;
+  padding: 2px 14px 2px 16px;
+}
+.big-zeros-head {
+  padding: 0 var(--group-gap) 6px 0;
+  font-size: 13px;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-align: center;
+  min-width: calc(var(--cell-w) * 4 + var(--group-gap));
+}
+.big-zeros-slot {
+  padding: 3px var(--group-gap) 3px 0;
+  vertical-align: middle;
+}
+.big-zeros-group {
+  display: flex;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 3px;
+  background: #fff;
+}
+.big-zeros-group.is-alt {
+  background: var(--color-cream);
+}
+.big-zeros-cell {
+  width: var(--cell-w);
+  height: var(--cell-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+.big-zeros-cell + .big-zeros-cell {
+  border-left: 1px solid rgba(30, 42, 38, 0.12);
+}
+.big-zeros-cell.is-one {
+  color: var(--color-redpen);
+  font-size: 16px;
+}
+.big-zeros-cell.is-empty {
+  background-image: linear-gradient(rgba(36, 94, 79, 0.06), rgba(36, 94, 79, 0.06));
+}
+@media (min-width: 640px) {
+  .big-zeros-name {
+    min-width: 196px;
+  }
+}
+@media (min-width: 1280px) {
+  .big-zeros {
+    --cell-w: 14px;
+    --cell-h: 26px;
+    --group-gap: 6px;
+  }
+}
+
 :focus-visible {
   outline: 3px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
   outline-offset: 2px;
