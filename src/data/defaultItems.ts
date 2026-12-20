@@ -2,6 +2,7 @@ import type { WeightItem } from '../types';
 import { compareWeights } from '../utils/weightMath';
 import { EXTRA_ANIMAL_ITEMS } from './extraAnimals';
 import { TINY_ITEMS } from './tinyItems';
+import { KID_FAVORITE_ITEMS } from './kidFavorites';
 
 /**
  * 公的機関・一次論文・公式仕様諸元のみに基づく重さデータ辞書（160件以上）。
@@ -2102,6 +2103,7 @@ export const DEFAULT_WEIGHT_ITEMS: WeightItem[] = [
   ...BASE_WEIGHT_ITEMS,
   ...EXTRA_ANIMAL_ITEMS,
   ...TINY_ITEMS,
+  ...KID_FAVORITE_ITEMS,
 ].sort((a, b) => compareWeights(a.weight, b.weight));
 
 export const CATEGORY_LABELS: Record<string, string> = {
