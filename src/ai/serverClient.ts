@@ -23,7 +23,7 @@ export type ServerEstimateResponse =
   | ServerEstimateBlocked
   | ServerEstimateFallback;
 
-const DEFAULT_SERVER_API_BASE_URL = 'https://omosa-api-905299642524.asia-northeast1.run.app';
+const DEFAULT_SERVER_API_BASE_URL = 'https://omosa-api-206092549258.asia-northeast1.run.app';
 
 export function getServerApiBaseUrl(): string {
   const envVal = import.meta.env.VITE_API_BASE_URL as string | undefined;

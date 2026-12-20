@@ -333,8 +333,8 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                               imageUrl={entry.item.imageUrl}
                               queryName={entry.item.plainName}
                               emoji={entry.item.emoji}
-                              className="w-8 h-8"
-                              emojiClassName="text-xl"
+                              className="w-12 h-12"
+                              emojiClassName="text-3xl"
                             />
                             <div className="min-w-0 flex-1">
                               <div className="font-bold text-sm text-[#1E2A26] truncate">

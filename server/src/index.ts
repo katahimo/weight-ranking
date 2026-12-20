@@ -9,7 +9,10 @@ const GCP_PROJECT = process.env.GCP_PROJECT || process.env.GOOGLE_CLOUD_PROJECT 
 const GCP_LOCATION = process.env.GCP_LOCATION || 'global';
 const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
 const SERVER_AI_ENABLED = (process.env.SERVER_AI_ENABLED ?? 'true').toLowerCase() === 'true';
-const DAILY_AI_LIMIT = Number(process.env.DAILY_AI_LIMIT || 120);
+const DAILY_AI_LIMIT = Number(process.env.DAILY_AI_LIMIT || 60);
+const MONTHLY_AI_LIMIT = Number(process.env.MONTHLY_AI_LIMIT || 1000);
+/** YYYY-MM-DD (JST)。この日以降は自動で新規AI呼び出しを停止し、キャッシュ参照＆フロントフォールバックへ切替 */
+const SERVER_AI_EXPIRES_AT = (process.env.SERVER_AI_EXPIRES_AT || '').trim();
 const CLASSROOM_PASSCODE = (process.env.CLASSROOM_PASSCODE || '').trim();
 const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || '').trim();
 const ALLOWED_ORIGINS = (
@@ -71,6 +74,15 @@ const SYSTEM_INSTRUCTION = `あなたは小学校低学年（1・2年生）向�
 function todayKeyJST(): string {
   const now = new Date(Date.now() + 9 * 60 * 60 * 1000);
   return now.toISOString().slice(0, 10);
+}
+
+function monthKeyJST(): string {
+  return todayKeyJST().slice(0, 7);
+}
+
+function isServerAiExpired(): boolean {
+  if (!SERVER_AI_EXPIRES_AT) return false;
+  return todayKeyJST() >= SERVER_AI_EXPIRES_AT;
 }
 
 function sendJson(res: http.ServerResponse, status: number, body: unknown, origin?: string) {
@@ -135,12 +147,27 @@ async function getDailyCount(): Promise<number> {
   }
 }
 
-async function incrementDailyCount(): Promise<void> {
+async function getMonthlyCount(): Promise<number> {
   try {
-    await firestore
-      .collection('meta')
-      .doc(`daily_${todayKeyJST()}`)
-      .set({ count: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    const snap = await firestore.collection('meta').doc(`monthly_${monthKeyJST()}`).get();
+    return Number(snap.data()?.count || 0);
+  } catch {
+    return 0;
+  }
+}
+
+async function incrementUsageCounts(): Promise<void> {
+  try {
+    await Promise.all([
+      firestore
+        .collection('meta')
+        .doc(`daily_${todayKeyJST()}`)
+        .set({ count: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() }, { merge: true }),
+      firestore
+        .collection('meta')
+        .doc(`monthly_${monthKeyJST()}`)
+        .set({ count: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() }, { merge: true }),
+    ]);
   } catch {
     // Non-fatal
   }
@@ -199,8 +226,8 @@ async function handleEstimate(req: http.IncomingMessage, res: http.ServerRespons
     console.warn('[Firestore read skipped]:', (err as Error)?.message);
   }
 
-  // 2. クレジット切れ対策：サーバー側AIスイッチ & 日次上限チェック
-  if (!SERVER_AI_ENABLED) {
+  // 2. クレジット切れ・従量課金防止：停止スイッチ・自動停止日・日次/月次上限チェック
+  if (!SERVER_AI_ENABLED || isServerAiExpired()) {
     return sendJson(
       res,
       503,
@@ -209,12 +236,12 @@ async function handleEstimate(req: http.IncomingMessage, res: http.ServerRespons
     );
   }
 
-  const dailyCount = await getDailyCount();
-  if (dailyCount >= DAILY_AI_LIMIT) {
+  const [dailyCount, monthlyCount] = await Promise.all([getDailyCount(), getMonthlyCount()]);
+  if (dailyCount >= DAILY_AI_LIMIT || monthlyCount >= MONTHLY_AI_LIMIT) {
     return sendJson(
       res,
       503,
-      { code: 'quota-exceeded', message: '本日のAI利用上限に達しました。', fallbackAllowed: true },
+      { code: 'quota-exceeded', message: 'AI利用上限に達しました。', fallbackAllowed: true },
       origin
     );
   }
@@ -259,7 +286,7 @@ async function handleEstimate(req: http.IncomingMessage, res: http.ServerRespons
     const { blocked: _b, sourceUrl: _su, sourceName: _sn, ...estimate } = validated;
 
     // 健全な結果のみ Firestore 共有キャッシュへ保存
-    await incrementDailyCount();
+    await incrementUsageCounts();
     try {
       await firestore
         .collection('estimates')
@@ -390,7 +417,7 @@ const server = http.createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
 
   if (req.method === 'GET' && (urlPath === '/' || urlPath === '/api/health')) {
-    const dailyCount = await getDailyCount();
+    const [dailyCount, monthlyCount] = await Promise.all([getDailyCount(), getMonthlyCount()]);
     return sendJson(
       res,
       200,
@@ -398,9 +425,12 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         project: GCP_PROJECT,
         model: MODEL_NAME,
-        serverAiEnabled: SERVER_AI_ENABLED,
+        serverAiEnabled: SERVER_AI_ENABLED && !isServerAiExpired(),
+        expiresAt: SERVER_AI_EXPIRES_AT || null,
         dailyCount,
         dailyLimit: DAILY_AI_LIMIT,
+        monthlyCount,
+        monthlyLimit: MONTHLY_AI_LIMIT,
         adminConfigured: Boolean(ADMIN_PASSWORD),
       },
       origin

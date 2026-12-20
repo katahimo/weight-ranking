@@ -95,12 +95,12 @@ export const ItemStage: React.FC<ItemStageProps> = ({
         {/* 1kg reference callout with verified public stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="rounded-xl bg-white border border-[#D5E0DB] p-5 flex items-center gap-5">
-            <ItemIcon itemId="milk" emoji="🥛" shadow="md" className="w-16 h-16 lg:w-20 lg:h-20" emojiClassName="text-6xl" />
+            <ItemIcon itemId="milk" emoji="🥛" shadow="md" className="w-24 h-24 lg:w-28 lg:h-28" emojiClassName="text-7xl" />
             <div>
               <div className="text-sm font-bold text-[#55625D]">
                 <RubyText text="1kgの めやす（食品成分表{しょくひんせいぶんひょう}より）" />
               </div>
-              <div className="text-xl lg:text-2xl font-extrabold text-[#1E2A26] mt-0.5">
+              <div className="text-xl lg:text-2xl font-extrabold text-[#1E2A26] mt-0.5 break-keep">
                 <RubyText text="1Lの 牛乳{ぎゅうにゅう}パック 1本{ぽん}" />
               </div>
               <div className="font-num text-2xl font-extrabold text-[#C8323C] mt-1">
@@ -110,12 +110,12 @@ export const ItemStage: React.FC<ItemStageProps> = ({
           </div>
 
           <div className="rounded-xl bg-white border border-[#D5E0DB] p-5 flex items-center gap-5">
-            <ItemIcon itemId="child" emoji="🧒" shadow="md" className="w-16 h-16 lg:w-20 lg:h-20" emojiClassName="text-6xl" />
+            <ItemIcon itemId="child" emoji="🧒" shadow="md" className="w-24 h-24 lg:w-28 lg:h-28" emojiClassName="text-7xl" />
             <div>
               <div className="text-sm font-bold text-[#55625D]">
                 <RubyText text="小学{しょうがく}1年生{ねんせい}の平均{へいきん}（文部科学省{もんぶかがくしょう}）" />
               </div>
-              <div className="text-xl lg:text-2xl font-extrabold text-[#1E2A26] mt-0.5">
+              <div className="text-xl lg:text-2xl font-extrabold text-[#1E2A26] mt-0.5 break-keep">
                 <RubyText text="牛乳{ぎゅうにゅう}パック やく 20本{ぽん}ぶん" />
               </div>
               <div className="font-num text-2xl font-extrabold text-[#2A5D84] mt-1">
@@ -156,20 +156,20 @@ export const ItemStage: React.FC<ItemStageProps> = ({
   const cmpCount = Math.min(100, item.comparisonCount ?? 0);
   const cmpIconSizeClass =
     cmpCount <= 10
-      ? 'w-11 h-11'
+      ? 'w-14 h-14 lg:w-16 lg:h-16'
       : cmpCount <= 30
-        ? 'w-8 h-8'
+        ? 'w-10 h-10'
         : cmpCount <= 60
-          ? 'w-6 h-6'
-          : 'w-5 h-5';
+          ? 'w-7 h-7'
+          : 'w-6 h-6';
   const cmpEmojiSizeClass =
     cmpCount <= 10
-      ? 'text-4xl'
+      ? 'text-5xl'
       : cmpCount <= 30
-        ? 'text-2xl'
+        ? 'text-3xl'
         : cmpCount <= 60
-          ? 'text-xl'
-          : 'text-base';
+          ? 'text-2xl'
+          : 'text-xl';
 
   return (
     <motion.section
@@ -215,9 +215,9 @@ export const ItemStage: React.FC<ItemStageProps> = ({
 
       {/* Top Item Header (mirrors attached HTML .item .head) */}
       <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-5 min-w-0">
+        <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 lg:gap-7 min-w-0">
           <div
-            className={`w-24 h-24 lg:w-28 lg:h-28 rounded-2xl flex items-center justify-center p-2 shrink-0 border-2 ${
+            className={`w-40 h-40 lg:w-52 lg:h-52 rounded-3xl flex items-center justify-center p-2 lg:p-3 shrink-0 border-2 ${
               isSpace
                 ? 'bg-[#1B2650] border-[#4A5E9E]'
                 : 'bg-white border-[#D5E0DB]'
@@ -231,10 +231,10 @@ export const ItemStage: React.FC<ItemStageProps> = ({
               emoji={item.emoji}
               shadow={isSpace ? 'none' : 'lg'}
               className="w-full h-full"
-              emojiClassName="text-6xl lg:text-7xl"
+              emojiClassName="text-7xl lg:text-9xl"
             />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 w-full sm:w-auto">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold">
               {rank !== null && showAnswer && (
                 <span
@@ -515,7 +515,7 @@ export const ItemStage: React.FC<ItemStageProps> = ({
                 </div>
                 {item.comparisonIcon && cmpCount > 0 && (
                   <div
-                    className="flex flex-wrap justify-center gap-1 max-w-2xl leading-none"
+                    className="flex flex-wrap justify-center gap-1.5 max-w-3xl leading-none"
                     aria-hidden="true"
                   >
                     {Array.from({ length: cmpCount }).map((_, idx) => (

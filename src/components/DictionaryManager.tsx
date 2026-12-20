@@ -545,8 +545,8 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                             <ItemIcon
                               queryName={asItem.plainName}
                               emoji={asItem.emoji}
-                              className="w-9 h-9"
-                              emojiClassName="text-2xl"
+                              className="w-12 h-12"
+                              emojiClassName="text-3xl"
                             />
                             <div>
                               <div className="font-bold text-[#1E2A26] text-base">
@@ -650,8 +650,8 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                         imageUrl={item.imageUrl}
                         queryName={item.plainName}
                         emoji={item.emoji}
-                        className="w-9 h-9"
-                        emojiClassName="text-2xl"
+                        className="w-12 h-12"
+                        emojiClassName="text-3xl"
                       />
                       <div>
                         <div className="font-bold text-[#1E2A26] text-base">
