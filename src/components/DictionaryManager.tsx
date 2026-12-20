@@ -566,25 +566,30 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                             {CATEGORY_LABELS[asItem.category]}
                           </span>
                         </td>
-                        <td className="py-3 px-4 max-w-[300px]">
-                          <div className="flex items-center gap-2 text-xs text-[#55625D]">
+                        <td className="py-3 px-4 max-w-[320px]">
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#55625D]">
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EEF4F8] text-[#2A5D84] font-bold shrink-0">
                               <Cloud className="w-3 h-3" />
                               {rec.hitCount}回
                             </span>
-                            {rec.sourceUrl ? (
-                              <a
-                                href={rec.sourceUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[#2A5D84] hover:underline truncate"
-                              >
-                                <span className="truncate">{rec.sourceName || rec.sourceUrl}</span>
-                                <ExternalLink className="w-3 h-3 shrink-0" />
-                              </a>
-                            ) : (
-                              <span className="truncate">{rec.sourceName || 'AI検索推定'}</span>
-                            )}
+                            <a
+                              href={`https://ja.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(asItem.plainName)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-[#D5E0DB] text-[#2A5D84] hover:border-[#2A5D84] font-bold"
+                            >
+                              <span>Wikipedia</span>
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                            </a>
+                            <a
+                              href={buildGoogleSearchUrl(asItem.plainName)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-[#D5E0DB] text-[#55625D] hover:border-[#2A5D84] hover:text-[#2A5D84] font-bold"
+                            >
+                              <span>Google検索</span>
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                            </a>
                           </div>
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap">

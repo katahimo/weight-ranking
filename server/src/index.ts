@@ -278,10 +278,12 @@ async function handleEstimate(req: http.IncomingMessage, res: http.ServerRespons
     }
 
     const grounding = extractGroundingUrl(resp);
+    const plain = validated.plainName || query;
+    // AIが推測で生成した404になりやすいURLは使わず、実在グラウンディングURLか安全なWikipedia検索リンクにする
     const sourceUrl =
       grounding.url ||
-      (validated.sourceUrl && validated.sourceUrl.startsWith('http') ? validated.sourceUrl : undefined);
-    const sourceName = validated.sourceName || grounding.title || undefined;
+      `https://ja.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(plain)}`;
+    const sourceName = grounding.title || 'Wikipedia';
 
     const { blocked: _b, sourceUrl: _su, sourceName: _sn, ...estimate } = validated;
 
