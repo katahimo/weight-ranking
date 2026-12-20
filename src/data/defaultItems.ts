@@ -34,7 +34,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.0001 },
     comparisonText: '1円玉{えんだま}の 10ぶんの1',
     source: '農研機構（NARO）畜産研究部門 養蜂資料（セイヨウミツバチ働き蜂 約0.1g）',
-    sourceUrl: 'https://www.naro.go.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%84%E3%83%90%E3%83%81',
     isEstimated: false,
   },
   {
@@ -48,7 +48,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.0005 },
     comparisonText: '1円玉{えんだま}の はんぶんくらい',
     source: '基礎生物学研究所（NIBB）メダカバイオリソース資料（成魚 約0.3〜0.7g）',
-    sourceUrl: 'https://www.nibb.ac.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%83%A1%E3%83%80%E3%82%AB',
     isEstimated: false,
   },
   {
@@ -118,7 +118,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.004 },
     comparisonText: '1円玉{えんだま} 4まいぶん',
     source: 'JIS規格（坪量64g/m²・A4面積0.06237m²より 1枚約4.0g）',
-    sourceUrl: 'https://www.jsa.or.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E7%B4%99%E3%81%AE%E5%AF%B8%E6%B3%95',
     isEstimated: false,
   },
   {
@@ -188,7 +188,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.01 },
     comparisonText: '1円玉{えんだま} やく 10まいぶん',
     source: '国立科学博物館・日本産甲虫類学術資料（国産カブトムシ成虫オス 約8〜12g）',
-    sourceUrl: 'https://www.kahaku.go.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%82%AB%E3%83%96%E3%83%88%E3%83%A0%E3%82%B7',
     isEstimated: false,
   },
   {
@@ -202,7 +202,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.015 },
     comparisonText: '1円玉{えんだま} やく 15まいぶん',
     source: '文部科学省「日本食品標準成分表（八訂）」（いちご生 1粒目安 約15g）',
-    sourceUrl: 'https://fooddb.mext.go.jp/',
+    sourceUrl: 'https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=07_07004_7',
     isEstimated: false,
   },
   {
@@ -244,7 +244,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.024 },
     comparisonText: '1円玉{えんだま} やく 24まいぶん',
     source: '公益財団法人 日本野鳥の会・山階鳥類研究所 鳥類図鑑データ（スズメ成鳥 約24g）',
-    sourceUrl: 'https://www.wbsj.org/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%82%B9%E3%82%BA%E3%83%A1',
     isEstimated: false,
   },
   {
@@ -272,7 +272,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.1 },
     comparisonText: '1円玉{えんだま} やく 100まいぶん',
     source: '文部科学省「日本食品標準成分表（八訂）」（うんしゅうみかんMサイズ皮付き1個 約100g）',
-    sourceUrl: 'https://fooddb.mext.go.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%82%A6%E3%83%B3%E3%82%B7%E3%83%A5%E3%82%A6%E3%83%9F%E3%82%AB%E3%83%B3',
     isEstimated: false,
   },
   {
@@ -300,7 +300,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.145 },
     comparisonText: '1円玉{えんだま} やく 145まいぶん',
     source: '一般社団法人 日本野球機構（NPB）公認野球規則（141.7〜148.8g）',
-    sourceUrl: 'https://npb.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E9%87%8E%E7%90%83%E3%83%9C%E3%83%BC%E3%83%AB',
     isEstimated: false,
   },
   {
@@ -314,7 +314,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.15 },
     comparisonText: '1円玉{えんだま} やく 150まいぶん',
     source: '文部科学省「日本食品標準成分表（八訂）」（皮付きバナナ1本 約150g・可食部約90g）',
-    sourceUrl: 'https://fooddb.mext.go.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%83%90%E3%83%8A%E3%83%8A',
     isEstimated: false,
   },
   {
@@ -342,7 +342,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.27 },
     comparisonText: 'りんご 1こと おなじくらい',
     source: '公益財団法人 日本バレーボール協会（JVA）競技規則（5号球 260〜280g）',
-    sourceUrl: 'https://www.jva.or.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%83%90%E3%83%AC%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%AB',
     isEstimated: false,
   },
   {
@@ -356,7 +356,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.3 },
     comparisonText: '1円玉{えんだま} やく 300まいぶん',
     source: '文部科学省「日本食品標準成分表（八訂）」・農林水産省（りんご中玉1個 約300g）',
-    sourceUrl: 'https://fooddb.mext.go.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%83%AA%E3%83%B3%E3%82%B4',
     isEstimated: false,
   },
   {
@@ -398,7 +398,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.52 },
     comparisonText: '牛乳{ぎゅうにゅう}パックの やく はんぶん',
     source: 'PETボトルリサイクル推進協議会 年次報告書（中身500g＋軽量容器約20g）',
-    sourceUrl: 'https://www.petbottle-rec.gr.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%83%9A%E3%83%83%E3%83%88%E3%83%9C%E3%83%88%E3%83%AB',
     isEstimated: false,
   },
   {
@@ -412,7 +412,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.65 },
     comparisonText: 'すずめ やく 27わぶん',
     source: '公益財団法人 日本野鳥の会・環境省鳥類資料（ハシブトガラス成鳥 約550〜750g）',
-    sourceUrl: 'https://www.wbsj.org/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%82%AB%E3%83%A9%E3%82%B9',
     isEstimated: false,
   },
 
@@ -458,7 +458,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 1.2 },
     comparisonText: '牛乳{ぎゅうにゅう}パック やく 1本{ぽん}とすこし',
     source: '一般社団法人 日本鞄協会 ランドセル工業会 公表データ（人工皮革平均 約1.1〜1.3kg）',
-    sourceUrl: 'https://www.randoseru.gr.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%83%A9%E3%83%B3%E3%83%89%E3%82%BB%E3%83%AB',
     isEstimated: false,
   },
   {
@@ -506,7 +506,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🥛',
     comparisonCount: 4,
     source: 'フットマーク株式会社「ランドセルの重さに関する意識調査」（2025年 小学1〜3年生平均 3.94kg）',
-    sourceUrl: 'https://www.footmark.co.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%83%A9%E3%83%B3%E3%83%89%E3%82%BB%E3%83%AB',
     isEstimated: false,
   },
   {
@@ -584,7 +584,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🥛',
     comparisonCount: 10,
     source: '一般社団法人 ジャパンケネルクラブ（JKC）犬種標準（柴犬 成犬 約9〜11kg）',
-    sourceUrl: 'https://www.jkc.or.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E6%9F%B4%E7%8A%AC',
     isEstimated: false,
   },
   {
@@ -642,7 +642,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🥛',
     comparisonCount: 17,
     source: 'ブリヂストンサイクル等 一般軽快車（26インチ）公式諸元（約17〜20kg）',
-    sourceUrl: 'https://www.bscycle.co.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E8%87%AA%E8%BB%A2%E8%BB%8A',
     isEstimated: false,
   },
   {
@@ -672,7 +672,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'integer', mantissa: '25', digits: 2 },
     comparisonText: '翼{つばさ}は 7mもあるのに、1年生{ねんせい} 1人{ひとり}と あまり かわらない！',
     source: 'スミソニアン国立自然史博物館・福井県立恐竜博物館 展示解説（推定約20〜35kg）',
-    sourceUrl: 'https://www.dinosaur.pref.fukui.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%83%97%E3%83%86%E3%83%A9%E3%83%8E%E3%83%89%E3%83%B3',
     isEstimated: false,
   },
   {
@@ -688,7 +688,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🥛',
     comparisonCount: 28,
     source: '国立極地研究所・名古屋港水族館 公式動物図鑑（コウテイペンギン成鳥 約25〜40kg）',
-    sourceUrl: 'https://nagoyaaqua.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%82%B3%E3%82%A6%E3%83%86%E3%82%A4%E3%83%9A%E3%83%B3%E3%82%AE%E3%83%B3',
     isEstimated: false,
   },
   {
@@ -830,7 +830,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🧒',
     comparisonCount: 7,
     source: '公益財団法人 日本相撲協会 公式番付データ（近年の幕内力士平均 約158〜162kg）',
-    sourceUrl: 'https://www.sumo.or.jp/',
+    sourceUrl: 'https://www.sumo.or.jp/ResultRikishiData/search/',
     isEstimated: false,
   },
   {
@@ -952,7 +952,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'integer', mantissa: '300', digits: 3 },
     comparisonText: 'おとなの 人{ひと} やく 5人{にん}ぶん',
     source: '一般社団法人 日本自動販売システム機械工業会（JVMA）標準仕様（飲料自販機本体 約250〜350kg）',
-    sourceUrl: 'https://www.j-sda.or.jp/',
+    sourceUrl: 'https://www.j-sda.or.jp/vending-machine/',
     isEstimated: false,
   },
   {
@@ -984,7 +984,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🤼',
     comparisonCount: 3,
     source: '日本中央競馬会（JRA）公式馬体重データ（サラブレッド成馬平均 約460〜500kg）',
-    sourceUrl: 'https://www.jra.go.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%82%A6%E3%83%9E',
     isEstimated: false,
   },
   {
@@ -1014,7 +1014,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🧒',
     comparisonCount: 30,
     source: '一般社団法人 日本ホルスタイン登録協会・農林水産省資料（成雌牛 約600〜700kg）',
-    sourceUrl: 'https://www.naro.go.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%82%A6%E3%82%B7',
     isEstimated: false,
   },
   {
@@ -1178,7 +1178,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🚙',
     comparisonCount: 2,
     source: 'トヨタ自動車「ハイメディック」公式諸元（高規格救急車 車両総重量 約2,800〜3,000kg）',
-    sourceUrl: 'https://toyota.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E6%95%91%E6%80%A5%E8%BB%8A',
     isEstimated: false,
   },
   {
@@ -1218,7 +1218,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     name: 'アフリカゾウ',
     plainName: 'アフリカゾウ',
     aliases: ['ぞう', 'ゾウ', '象', 'あふりかぞう', 'ぞうさん'],
-    sub: 'りくで いちばん 大{おお}きな どうぶつ（成獣オス）',
+    sub: 'りくで いちばん 大{おお}きな どうぶつ（成獣{せいじゅう}オス）',
     emoji: '🐘',
     category: 'animal',
     weight: { mode: 'integer', mantissa: '6000', digits: 4 },
@@ -1288,7 +1288,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🐘',
     comparisonCount: 1,
     source: '総務省消防庁・東京消防庁 消防車両諸元（普通水槽付ポンプ車 総重量約8,000kg）',
-    sourceUrl: 'https://www.tfd.metro.tokyo.lg.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E6%B6%88%E9%98%B2%E8%BB%8A',
     isEstimated: false,
   },
   {
@@ -1508,7 +1508,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     emoji: '✈️',
     category: 'vehicle',
     weight: { mode: 'integer', mantissa: '179000', digits: 6 },
-    comparisonText: 'アフリカゾウ やく 30頭{とう}ぶん（満タンだと やく 397トン！）',
+    comparisonText: 'アフリカゾウ やく 30頭{とう}ぶん（満{まん}タンだと やく 397トン！）',
     comparisonIcon: '🐘',
     comparisonCount: 30,
     source: 'Boeing社 747-400 公式仕様諸元（運用自重 約179トン／最大離陸重量 約397トン）',
@@ -1560,7 +1560,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🐋',
     comparisonCount: 2,
     source: '東京都水道局・文部科学省施設基準（標準25m×12m×深さ1m＝約300m³ ≒ 約300トン）',
-    sourceUrl: 'https://www.waterworks.metro.tokyo.lg.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%83%97%E3%83%BC%E3%83%AB',
     isEstimated: false,
   },
   {
@@ -1592,7 +1592,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🐘',
     comparisonCount: 83,
     source: '米国大気研究センター（NCAR / UCAR）積雲算出（標準積雲1km³×水滴0.5g/m³＝約500トン）',
-    sourceUrl: 'https://www.jma.go.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E9%9B%B2',
     isEstimated: false,
   },
   {
@@ -1754,7 +1754,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     comparisonIcon: '🗼',
     comparisonCount: 12,
     source: '近鉄グループホールディングス・竹中工務店 公表資料（使用鋼材量 5万トン超）',
-    sourceUrl: 'https://www.abenoharukas-300.jp/',
+    sourceUrl: 'https://www.abenoharukas-300.jp/observatory/',
     isEstimated: false,
   },
   {
@@ -1841,7 +1841,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     weight: { mode: 'integer', mantissa: '115', digits: 16 },
     comparisonText: 'ギザの 大{だい}ピラミッド やく 20万{まん}こぶん',
     source: '国立研究開発法人 産業技術総合研究所（産総研）地質調査総合センター 重力解析推定値（約1兆1,500億トン）',
-    sourceUrl: 'https://www.gsj.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E5%AF%8C%E5%A3%AB%E5%B1%B1',
     isEstimated: false,
   },
   {

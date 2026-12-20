@@ -23,6 +23,8 @@ import {
   playNewRecordFanfare,
   playRevealSound,
 } from './utils/sound';
+import { fetchFreeItemImage, type FreeItemImage } from './utils/wikiImage';
+import { BLOCKED_FRIENDLY_MESSAGE, checkLocalSafety } from './utils/safetyFilter';
 import {
   compareWeights,
   findClosestInDictionary,
@@ -87,7 +89,11 @@ const VALID_CATEGORIES = new Set<ItemCategory>([
   'space',
 ]);
 
-function aiPayloadToWeightItem(payload: AiEstimatePayload, originalQuery: string): WeightItem {
+function aiPayloadToWeightItem(
+  payload: AiEstimatePayload,
+  originalQuery: string,
+  freeImage?: FreeItemImage | null
+): WeightItem {
   const weight = parseWeightFromString(payload.weightKgString || '1');
 
   let category: ItemCategory = VALID_CATEGORIES.has(payload.category as ItemCategory)
@@ -109,12 +115,19 @@ function aiPayloadToWeightItem(payload: AiEstimatePayload, originalQuery: string
     aliases: originalQuery !== plainName ? [originalQuery] : [],
     sub: payload.subWithRuby?.trim() || `${nameWithRuby}の おおよその 重{おも}さ`,
     emoji: payload.emoji?.trim() || '⚖️',
+    imageUrl: freeImage?.imageUrl,
+    imageAttributionUrl: freeImage?.pageUrl,
     category,
     weight,
     space: isSpace,
     comparisonText: payload.comparisonWithRuby?.trim() || undefined,
     counter: payload.counterWithRuby?.trim() || undefined,
-    source: 'AIによる独自推定（参考値）',
+    source: payload.sourceName
+      ? `${payload.fromSharedCache ? 'みんなの重さキャッシュ' : 'AI検索推定'}（${payload.sourceName}）`
+      : payload.fromSharedCache
+        ? 'みんなの重さキャッシュ（AI推定・参考値）'
+        : 'AIによる独自推定（参考値）',
+    sourceUrl: payload.sourceUrl || undefined,
     isEstimated: true,
     estimateReason: payload.estimateReason?.trim() || undefined,
   };
@@ -308,6 +321,17 @@ export default function App() {
       setErrorMessage(null);
       setLastFailedQuery(null);
 
+      // 0. 教育上の安全フィルタを最優先で実行（辞書の部分一致誤爆も防止）
+      const safety = checkLocalSafety(query);
+      if (!safety.allowed) {
+        setErrorMessage(
+          safety.reason === 'too-long'
+            ? 'もう少し みじかい ことばで 入れてみてね。'
+            : BLOCKED_FRIENDLY_MESSAGE
+        );
+        return;
+      }
+
       // 1. Try exact or close match in preloaded / custom dictionary first (instant, cited)
       const matched = findClosestInDictionary(dictionary, query);
       if (matched) {
@@ -322,11 +346,18 @@ export default function App() {
       }
 
       // 2. 辞書にない語は AI(Gemini / Claude)でブラウザから直接推定する
+      //    並行して Wikipedia / Wikimedia のフリー写真も自動検索する（失敗しても絵文字にフォールバック）
       setIsLoading(true);
       setLoadingQuery(query);
       try {
+        const imagePromise = fetchFreeItemImage(query).catch(() => null);
         const estimate = await estimateWeight(aiSettings, query);
-        addItemToRanking(aiPayloadToWeightItem(estimate, query), query);
+        let freeImage = await imagePromise;
+        const resolvedPlainName = estimate.plainName?.trim() || stripRuby(estimate.nameWithRuby?.trim() || query);
+        if (!freeImage && resolvedPlainName && resolvedPlainName !== query) {
+          freeImage = await fetchFreeItemImage(resolvedPlainName).catch(() => null);
+        }
+        addItemToRanking(aiPayloadToWeightItem(estimate, query, freeImage), query);
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : '通信エラーが おきました。もういちど ためしてください。';
         const retryable = !(err instanceof AiError) || err.retryable;

@@ -108,7 +108,7 @@ export const TINY_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.000001 },
     comparisonText: '1円玉{えんだま} 1まいで ちょうど 1000びきぶん！',
     source: '理化学研究所 モデル生物資料（キイロショウジョウバエ成虫 体重約1mg = 0.001g）',
-    sourceUrl: 'https://www.riken.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%82%AD%E3%82%A4%E3%83%AD%E3%82%B7%E3%83%A7%E3%82%A6%E3%82%B8%E3%83%A7%E3%82%A6%E3%83%90%E3%82%A8',
     isEstimated: false,
   },
   {
@@ -122,7 +122,7 @@ export const TINY_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.0000006 },
     comparisonText: '1円玉{えんだま} 1まいで 髪{かみ}の毛{け} やく 1600本{ぽん}ぶん',
     source: '国立科学博物館 人体・毛髪資料（直径約0.08mm・長さ10cm 約0.6mg）',
-    sourceUrl: 'https://www.kahaku.go.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E9%AB%AA%E3%81%AE%E6%AF%9B',
     isEstimated: false,
   },
   {
@@ -150,7 +150,7 @@ export const TINY_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 0.0000001 },
     comparisonText: '1円玉{えんだま} 1まいで ミジンコ やく 1万{まん}びきぶん！',
     source: '国立科学博物館 淡水プランクトン資料（オオミジンコ・ミジンコ類 湿重量約0.1mg）',
-    sourceUrl: 'https://www.kahaku.go.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%83%9F%E3%82%B8%E3%83%B3%E3%82%B3',
     isEstimated: false,
   },
   {
@@ -164,7 +164,7 @@ export const TINY_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 2e-10 },
     comparisonText: 'ミジンコ 1ぴきで ゾウリムシ やく 500びきぶん',
     source: '国立科学博物館 原生動物資料（ゾウリムシ体長約0.2mm 湿重量約0.2マイクログラム）',
-    sourceUrl: 'https://www.kahaku.go.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E3%82%BE%E3%82%A6%E3%83%AA%E3%83%A0%E3%82%B7',
     isEstimated: false,
   },
   {
@@ -172,7 +172,7 @@ export const TINY_ITEMS: WeightItem[] = [
     name: 'スギ花粉{かふん} 1つぶ',
     plainName: 'スギ花粉',
     aliases: ['すぎかふん', '花粉', 'かふん', '花粉1つぶ'],
-    sub: 'はるに 風{かぜ}にのって 遠く{とおく}まで とぶ スギの 花粉{かふん} 1つぶ',
+    sub: 'はるに 風{かぜ}にのって 遠{とお}くまで とぶ スギの 花粉{かふん} 1つぶ',
     emoji: '🌼',
     category: 'animal',
     weight: { mode: 'decimal', decimalKg: 1e-11 },
@@ -229,7 +229,7 @@ export const TINY_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 9e-14 },
     comparisonText: '人{ひと}の 体{からだ}の なかには 赤血球{せっけっきゅう}が やく 25兆{ちょう}こも あるよ！',
     source: '日本赤十字社 血液の基礎知識（赤血球1個 体積約90fL・質量約90ピコグラム）',
-    sourceUrl: 'https://www.jrc.or.jp/',
+    sourceUrl: 'https://ja.wikipedia.org/wiki/%E8%B5%A4%E8%A1%80%E7%90%83',
     isEstimated: false,
   },
   {
@@ -248,7 +248,7 @@ export const TINY_ITEMS: WeightItem[] = [
   },
   {
     id: 'coronavirus',
-    name: '新型コロナウイルス 1つぶ',
+    name: '新型{しんがた}コロナウイルス 1つぶ',
     plainName: '新型コロナウイルス',
     aliases: ['コロナウイルス', 'ころなういるす', 'コロナ', 'ころな', 'ウイルス', 'ういるす', 'SARS-CoV-2'],
     sub: 'バクテリアの 1000ぶんの1の 重{おも}さしかない、とっても 小{ちい}さな ウイルス',
@@ -320,7 +320,7 @@ export const TINY_ITEMS: WeightItem[] = [
     weight: { mode: 'decimal', decimalKg: 1e-37 },
     comparisonText: '電子{でんし}より さらに 1000万{まん}ばい くらい 軽{かる}くて、地球{ちきゅう}も すりぬけるよ！',
     source: '東京大学宇宙線研究所 スーパーカミオカンデ / KATRIN実験（質量上限0.45eV/c²以下・目安約10⁻³⁴g）',
-    sourceUrl: 'https://www-sk.icrr.u-tokyo.ac.jp/',
+    sourceUrl: 'https://www-sk.icrr.u-tokyo.ac.jp/sk/neutrino/',
     isEstimated: false,
   },
 ];

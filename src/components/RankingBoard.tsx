@@ -25,6 +25,7 @@ import {
 import { counterOf } from '../data/counters';
 import { DigitBar } from './DigitBar';
 import { RubyText } from './RubyText';
+import { ItemIcon } from './ItemIcon';
 
 export type RankingScope = 'all' | ItemCategory;
 
@@ -327,9 +328,14 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                             >
                               {rank}
                             </span>
-                            <span className="text-xl shrink-0" aria-hidden="true">
-                              {entry.item.emoji}
-                            </span>
+                            <ItemIcon
+                              itemId={entry.item.isEstimated ? undefined : entry.item.id}
+                              imageUrl={entry.item.imageUrl}
+                              queryName={entry.item.plainName}
+                              emoji={entry.item.emoji}
+                              className="w-8 h-8"
+                              emojiClassName="text-xl"
+                            />
                             <div className="min-w-0 flex-1">
                               <div className="font-bold text-sm text-[#1E2A26] truncate">
                                 <RubyText text={entry.item.name} />

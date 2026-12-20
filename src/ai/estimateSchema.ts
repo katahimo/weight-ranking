@@ -30,7 +30,14 @@ export const EstimateSchema = z.object({
   estimateReason: z.string().describe('推定の根拠（先生向け、1文）。'),
 });
 
-export type AiEstimatePayload = z.infer<typeof EstimateSchema>;
+export type AiEstimatePayload = z.infer<typeof EstimateSchema> & {
+  /** サーバー側 Google検索グラウンディング等で得られた出典URL */
+  sourceUrl?: string;
+  /** サーバー側で得られた出典名 */
+  sourceName?: string;
+  /** Firestore 共有キャッシュから返されたかどうか */
+  fromSharedCache?: boolean;
+};
 
 /** Gemini の responseJsonSchema 用。$schema 宣言は Gemini が受け付けないため除く。 */
 export function estimateJsonSchema(): Record<string, unknown> {

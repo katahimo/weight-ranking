@@ -28,6 +28,10 @@ export interface WeightItem {
   sub: string;
   /** Expressive single emoji icon */
   emoji: string;
+  /** Optional external free photo URL (e.g. from Wikipedia / Wikimedia Commons) */
+  imageUrl?: string;
+  /** Attribution / source page URL for imageUrl (e.g. Wikipedia article URL) */
+  imageAttributionUrl?: string;
   category: ItemCategory;
   weight: WeightValue;
   /** Use starry cosmic theme (like attached HTML .space slide) */
