@@ -183,14 +183,21 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
 
   const filteredSharedItems = useMemo(() => {
     const norm = normalizeJapaneseQuery(search);
-    return sharedItems.filter((rec) => {
-      if (categoryFilter !== 'all' && rec.estimate.category !== categoryFilter) {
-        return false;
-      }
-      if (!norm) return true;
-      const fields = [rec.query, rec.estimate.plainName, rec.sourceName || ''];
-      return fields.some((f) => normalizeJapaneseQuery(f).includes(norm));
-    });
+    return [...sharedItems]
+      .filter((rec) => {
+        if (categoryFilter !== 'all' && rec.estimate.category !== categoryFilter) {
+          return false;
+        }
+        if (!norm) return true;
+        const fields = [rec.query, rec.estimate.plainName, rec.sourceName || ''];
+        return fields.some((f) => normalizeJapaneseQuery(f).includes(norm));
+      })
+      .sort((a, b) =>
+        compareWeights(
+          parseWeightFromString(a.estimate.weightKgString || '1'),
+          parseWeightFromString(b.estimate.weightKgString || '1')
+        )
+      );
   }, [sharedItems, search, categoryFilter]);
 
   const handleUnlockAdmin = (e: React.FormEvent) => {

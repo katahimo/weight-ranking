@@ -1,6 +1,7 @@
 export type ItemCategory =
   | 'everyday'
   | 'animal'
+  | 'fictional'
   | 'vehicle'
   | 'building'
   | 'nature'

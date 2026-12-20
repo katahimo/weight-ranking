@@ -83,6 +83,7 @@ function loadStoredRanking(): RankedEntry[] {
 const VALID_CATEGORIES = new Set<ItemCategory>([
   'everyday',
   'animal',
+  'fictional',
   'vehicle',
   'building',
   'nature',

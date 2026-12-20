@@ -23,7 +23,7 @@ const ALLOWED_ORIGINS = (
 const firestore = new Firestore({ projectId: GCP_PROJECT });
 const ai = new GoogleGenAI({ vertexai: true, project: GCP_PROJECT, location: GCP_LOCATION });
 
-const CATEGORY_VALUES = ['everyday', 'animal', 'vehicle', 'building', 'nature', 'space'] as const;
+const CATEGORY_VALUES = ['everyday', 'animal', 'fictional', 'vehicle', 'building', 'nature', 'space'] as const;
 
 const ServerEstimateSchema = z.object({
   blocked: z
@@ -58,7 +58,14 @@ const SYSTEM_INSTRUCTION = `あなたは小学校低学年（1・2年生）向�
 1. 漢字には必ず「漢字{ふりがな}」形式でふりがなを付けること（ひらがな・カタカナには{}を付けない）。
 2. weightKgString は必ず kg 単位の正の数値を、カンマや単位なしの文字列で返すこと。
 3. comparisonWithRuby は 21.5kgの1年生、1kgの牛乳パック、1gの1円玉、アフリカゾウ(6000kg)、富士山、地球など身近なものと比較した短い一言を「漢字{ふりがな}」付きで書くこと。
-4. category は animal(人・動物・虫・魚・鳥・恐竜・植物・果物・野菜など全生物), vehicle(乗り物・ロケット), building(建物・名所), nature(山・川・海・雲・岩・空気), space(月・惑星・恒星・銀河・ブラックホールのみ), everyday(道具・家電・食品・キャラクター等) から正確に選ぶこと。
+4. category は以下から正確に選ぶこと：
+   - fictional: ピカチュウ・ドラえもん・ゴジラ・トトロ・ウルトラマン・ドラゴン・ユニコーンなど、アニメ・漫画・ゲーム・映画・物語・神話に登場する架空の生き物やキャラクター
+   - animal: 実在する人・動物・虫・魚・鳥・恐竜・植物・果物・野菜など全生物
+   - vehicle: 乗り物・ロケット
+   - building: 建物・名所
+   - nature: 山・川・海・雲・岩・空気
+   - space: 月・惑星・恒星・銀河・ブラックホールのみ
+   - everyday: 道具・家電・食品・お金など身の回りの人工物
 5. estimateReason は先生向けの短い根拠（1文）にすること。`;
 
 function todayKeyJST(): string {
@@ -217,7 +224,7 @@ async function handleEstimate(req: http.IncomingMessage, res: http.ServerRespons
     const resp = await ai.models.generateContent({
       model: MODEL_NAME,
       contents: `「${query}」の重さ（kg）を調べ、以下のJSON形式のみで返してください（マークダウンや説明文は不要）:
-{"blocked":false,"nameWithRuby":"...","plainName":"...","subWithRuby":"...","emoji":"...","category":"everyday|animal|vehicle|building|nature|space","weightKgString":"...","counterWithRuby":"...","isSpace":false,"comparisonWithRuby":"...","estimateReason":"...","sourceName":"...","sourceUrl":"https://..."}`,
+{"blocked":false,"nameWithRuby":"...","plainName":"...","subWithRuby":"...","emoji":"...","category":"everyday|animal|fictional|vehicle|building|nature|space","weightKgString":"...","counterWithRuby":"...","isSpace":false,"comparisonWithRuby":"...","estimateReason":"...","sourceName":"...","sourceUrl":"https://..."}`,
       config: {
         systemInstruction: SYSTEM_INSTRUCTION,
         temperature: 0.1,

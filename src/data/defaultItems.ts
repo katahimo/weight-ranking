@@ -2107,6 +2107,7 @@ export const DEFAULT_WEIGHT_ITEMS: WeightItem[] = [
 export const CATEGORY_LABELS: Record<string, string> = {
   everyday: '身の回りのもの',
   animal: '生き物（人・動物・植物）',
+  fictional: '架空の生き物',
   vehicle: '乗り物',
   building: '建物・名所',
   nature: '自然（山・海・雲）',
@@ -2115,6 +2116,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
 
 export const CATEGORY_SHORT_LABELS: Record<string, string> = {
   animal: '生き物',
+  fictional: '架空の生き物',
   everyday: '身の回り',
   vehicle: '乗り物',
   building: '建物',
@@ -2124,6 +2126,7 @@ export const CATEGORY_SHORT_LABELS: Record<string, string> = {
 
 export const CATEGORY_RUBY_LABELS: Record<string, string> = {
   animal: '生{い}き物{もの}（人{ひと}・動物{どうぶつ}・植物{しょくぶつ}）',
+  fictional: '架空{かくう}の 生{い}き物{もの}',
   everyday: '身{み}の回{まわ}りの もの',
   vehicle: '乗{の}り物{もの}',
   building: '建物{たてもの}・名所{めいしょ}',
@@ -2133,6 +2136,7 @@ export const CATEGORY_RUBY_LABELS: Record<string, string> = {
 
 export const CATEGORY_ORDER = [
   'animal',
+  'fictional',
   'everyday',
   'vehicle',
   'building',
