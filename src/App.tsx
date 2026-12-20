@@ -44,7 +44,7 @@ import {
   saveAiSettings,
 } from './ai';
 
-const STORAGE_DICT_KEY = 'omosa_classroom_dictionary_v12';
+const STORAGE_DICT_KEY = 'omosa_classroom_dictionary_v13';
 const STORAGE_RANKING_KEY = 'omosa_classroom_ranking_v1';
 
 function loadStoredDictionary(): WeightItem[] {

@@ -4,6 +4,7 @@ import { EXTRA_ANIMAL_ITEMS } from './extraAnimals';
 import { TINY_ITEMS } from './tinyItems';
 import { KID_FAVORITE_ITEMS } from './kidFavorites';
 import { HEAVY_LIGHT_EXTRA_ITEMS } from './heavyLightExtras';
+import { PREHISTORIC_EXTRA_ITEMS } from './prehistoricExtras';
 
 /**
  * 公的機関・一次論文・公式仕様諸元のみに基づく重さデータ辞書（160件以上）。
@@ -2106,6 +2107,7 @@ export const DEFAULT_WEIGHT_ITEMS: WeightItem[] = [
   ...TINY_ITEMS,
   ...KID_FAVORITE_ITEMS,
   ...HEAVY_LIGHT_EXTRA_ITEMS,
+  ...PREHISTORIC_EXTRA_ITEMS,
 ].sort((a, b) => compareWeights(a.weight, b.weight));
 
 export const CATEGORY_LABELS: Record<string, string> = {
