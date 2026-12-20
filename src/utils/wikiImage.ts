@@ -65,7 +65,7 @@ async function queryMediaWikiSearch(query: string): Promise<FreeItemImage | null
     const url =
       `https://ja.wikipedia.org/w/api.php?action=query&generator=search` +
       `&gsrsearch=${encodeURIComponent(query)}&gsrlimit=3` +
-      `&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=320&format=json&origin=*`;
+      `&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=640&format=json&origin=*`;
     const res = await fetchWithTimeout(url);
     if (!res.ok) return null;
     const data = (await res.json()) as {

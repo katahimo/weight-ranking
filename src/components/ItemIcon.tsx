@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { fetchWikiThumbnail, getCachedWikiThumbnail } from '../utils/wikiImage';
 
 /**
@@ -39,6 +40,10 @@ interface ItemIconProps {
   emojiClassName?: string;
   /** 白背景向けの自然な物体の影の強さ（宇宙テーマなど暗い背景では 'none'） */
   shadow?: 'none' | 'sm' | 'md' | 'lg';
+  /** マウスオーバーで大きなプレビューを表示するか（デフォルト true） */
+  hoverZoom?: boolean;
+  /** 宇宙テーマなど暗い背景での拡大プレビュー用 */
+  darkPreview?: boolean;
 }
 
 const SHADOW_CLASS: Record<NonNullable<ItemIconProps['shadow']>, string> = {
@@ -47,6 +52,11 @@ const SHADOW_CLASS: Record<NonNullable<ItemIconProps['shadow']>, string> = {
   md: '[filter:drop-shadow(0_4px_6px_rgba(0,0,0,0.18))_drop-shadow(0_1px_2px_rgba(0,0,0,0.10))]',
   lg: '[filter:drop-shadow(0_8px_12px_rgba(0,0,0,0.22))_drop-shadow(0_2px_4px_rgba(0,0,0,0.12))]',
 };
+
+interface ZoomPos {
+  left: number;
+  top: number;
+}
 
 export const ItemIcon: React.FC<ItemIconProps> = ({
   itemId,
@@ -57,6 +67,8 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
   className = 'w-12 h-12',
   emojiClassName = 'text-4xl',
   shadow = 'sm',
+  hoverZoom = true,
+  darkPreview = false,
 }) => {
   const resolvedId = itemId || EMOJI_TO_ICON_ID[emoji];
   const [localFailed, setLocalFailed] = useState(false);
@@ -65,11 +77,14 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
   const [wikiUrl, setWikiUrl] = useState<string | null>(() =>
     queryName ? getCachedWikiThumbnail(queryName) ?? null : null
   );
+  const [zoomPos, setZoomPos] = useState<ZoomPos | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
     setLocalFailed(false);
     setCustomFailed(false);
     setWikiFailed(false);
+    setZoomPos(null);
   }, [resolvedId, imageUrl, queryName]);
 
   const hasLocal = Boolean(resolvedId && !localFailed);
@@ -92,55 +107,107 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
     };
   }, [shouldTryWiki, queryName]);
 
-  // 1. 辞書255件のローカル WebP リアル写真
+  const handleMouseEnter = () => {
+    if (!hoverZoom || !imgRef.current) return;
+    const rect = imgRef.current.getBoundingClientRect();
+    const boxSize = 336;
+    const gap = 14;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    // 右側に十分なスペースがあれば右、なければ左、どちらも狭ければ中央寄り
+    let left = rect.right + gap;
+    if (left + boxSize > vw - 12) {
+      left = rect.left - boxSize - gap;
+    }
+    if (left < 12) {
+      left = Math.max(12, Math.min(vw - boxSize - 12, rect.left + rect.width / 2 - boxSize / 2));
+    }
+
+    let top = rect.top + rect.height / 2 - boxSize / 2;
+    top = Math.max(12, Math.min(vh - boxSize - 12, top));
+
+    setZoomPos({ left, top });
+  };
+
+  const handleMouseLeave = () => {
+    if (zoomPos) setZoomPos(null);
+  };
+
+  // 表示する画像ソースを決定（1: ローカルWebP, 2: imageUrl, 3: Wikipedia API）
+  let activeSrc: string | null = null;
+  let isLocalCutout = false;
+  let onImgError: () => void = () => {};
+
   if (hasLocal && resolvedId) {
-    const src = `${import.meta.env.BASE_URL}img/items/${resolvedId}.webp`;
+    activeSrc = `${import.meta.env.BASE_URL}img/items/${resolvedId}.webp`;
+    isLocalCutout = true;
+    onImgError = () => setLocalFailed(true);
+  } else if (hasCustom && imageUrl) {
+    activeSrc = imageUrl;
+    onImgError = () => setCustomFailed(true);
+  } else if (wikiUrl && !wikiFailed) {
+    activeSrc = wikiUrl;
+    onImgError = () => setWikiFailed(true);
+  }
+
+  if (activeSrc) {
+    const useDarkBox = darkPreview || shadow === 'none';
+    const previewPortal =
+      hoverZoom && zoomPos && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              className={`fixed z-[9999] pointer-events-none w-[336px] h-[336px] p-4 rounded-2xl border-2 shadow-2xl flex flex-col items-center justify-center gap-2 transition-opacity duration-150 ${
+                useDarkBox
+                  ? 'bg-[#0E1633]/95 border-[#4A5E9E] text-[#F3F0E6]'
+                  : 'bg-white/98 border-[#B7C8C1] text-[#1E2A26]'
+              }`}
+              style={{ left: zoomPos.left, top: zoomPos.top }}
+              aria-hidden="true"
+            >
+              <img
+                src={activeSrc}
+                alt=""
+                referrerPolicy={isLocalCutout ? undefined : 'no-referrer'}
+                className={`w-full h-full max-h-[276px] object-contain rounded-lg ${
+                  isLocalCutout && !useDarkBox
+                    ? '[filter:drop-shadow(0_10px_14px_rgba(0,0,0,0.20))]'
+                    : ''
+                }`}
+              />
+              {(queryName || alt) && (
+                <div className="text-xs font-bold truncate max-w-full opacity-85">
+                  {queryName || alt}
+                </div>
+              )}
+            </div>,
+            document.body
+          )
+        : null;
+
     return (
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        onError={() => setLocalFailed(true)}
-        className={`inline-block object-contain select-none shrink-0 ${SHADOW_CLASS[shadow]} ${className}`}
-        aria-hidden={alt ? undefined : true}
-      />
+      <>
+        <img
+          ref={imgRef}
+          src={activeSrc}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy={isLocalCutout ? undefined : 'no-referrer'}
+          onError={onImgError}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+          className={`inline-block object-contain select-none shrink-0 ${
+            isLocalCutout ? SHADOW_CLASS[shadow] : 'rounded-lg'
+          } ${hoverZoom ? 'cursor-zoom-in' : ''} ${className}`}
+          aria-hidden={alt ? undefined : true}
+        />
+        {previewPortal}
+      </>
     );
   }
 
-  // 2. 明示的に指定された imageUrl
-  if (hasCustom && imageUrl) {
-    return (
-      <img
-        src={imageUrl}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => setCustomFailed(true)}
-        className={`inline-block object-cover rounded-xl select-none shrink-0 ${className}`}
-        aria-hidden={alt ? undefined : true}
-      />
-    );
-  }
-
-  // 3. 辞書にない項目（AI推定・カスタム追加）は Wikipedia API の写真を角丸表示
-  if (wikiUrl && !wikiFailed) {
-    return (
-      <img
-        src={wikiUrl}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => setWikiFailed(true)}
-        className={`inline-block object-cover rounded-xl select-none shrink-0 ${className}`}
-        aria-hidden={alt ? undefined : true}
-      />
-    );
-  }
-
-  // 3. 写真がない場合は絵文字へフォールバック
+  // 4. 写真がない場合は絵文字へフォールバック
   return (
     <span
       className={`inline-flex items-center justify-center leading-none select-none shrink-0 ${emojiClassName}`}
