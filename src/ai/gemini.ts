@@ -1,9 +1,20 @@
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import {
+  BlockedReason,
+  FinishReason,
+  type GenerateContentResponse,
+  GoogleGenAI,
+  HarmBlockThreshold,
+  HarmCategory,
+  type SafetySetting,
+  ThinkingLevel,
+} from '@google/genai';
+import { BLOCKED_FRIENDLY_MESSAGE } from '../utils/safetyFilter';
 import { AiError, type AvailableAiModel } from './errors';
 import {
   type AiEstimatePayload,
-  EstimateSchema,
+  EstimateResponseSchema,
   SYSTEM_INSTRUCTION,
+  acceptEstimate,
   estimateJsonSchema,
   userPrompt,
 } from './estimateSchema';
@@ -17,6 +28,29 @@ const DEPRECATED_MODEL_RE = /^gemini-(1\.0|1\.5|2\.0|pro($|-))/i;
 const NON_TEXT_MODEL_RE =
   /image|nano-banana|omni|tts|live|transcribe|embedding|lyria|genie|decision|veo|imagen/i;
 const VALID_MODEL_ID_RE = /^[a-z0-9][a-z0-9._-]{1,80}$/i;
+
+/** サーバー(Vertex AI)と同じく、全カテゴリを最も厳しいしきい値でブロックする。 */
+const STRICT_SAFETY_SETTINGS: SafetySetting[] = [
+  HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+  HarmCategory.HARM_CATEGORY_HARASSMENT,
+  HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+  HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+].map((category) => ({ category, threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE }));
+
+const SAFETY_FINISH_REASONS: ReadonlySet<FinishReason> = new Set([
+  FinishReason.SAFETY,
+  FinishReason.BLOCKLIST,
+  FinishReason.PROHIBITED_CONTENT,
+  FinishReason.SPII,
+]);
+
+/** 入力または出力が安全フィルタで止められた場合は true。 */
+function isSafetyBlocked(response: GenerateContentResponse): boolean {
+  const blockReason = response.promptFeedback?.blockReason;
+  if (blockReason && blockReason !== BlockedReason.BLOCKED_REASON_UNSPECIFIED) return true;
+  const finishReason = response.candidates?.[0]?.finishReason;
+  return finishReason !== undefined && SAFETY_FINISH_REASONS.has(finishReason);
+}
 
 function client(apiKey: string): GoogleGenAI {
   return new GoogleGenAI({ apiKey });
@@ -84,6 +118,7 @@ function isOverloaded(err: unknown): boolean {
 
 /** SDK の例外を、授業中に表示する文言へ変換する。 */
 function toAiError(err: unknown): AiError {
+  if (err instanceof AiError) return err;
   const status = statusOf(err);
   const msg = messageOf(err);
   if (status === 401 || status === 403 || /PERMISSION_DENIED|API_KEY_INVALID|UNAUTHENTICATED|API key not valid/i.test(msg)) {
@@ -144,14 +179,21 @@ export async function estimateWithGemini(
         contents: userPrompt(query),
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
+          safetySettings: STRICT_SAFETY_SETTINGS,
           ...(thinkingConfig ? { thinkingConfig } : {}),
           responseMimeType: 'application/json',
           responseJsonSchema: estimateJsonSchema(),
         },
       });
+      if (isSafetyBlocked(response)) {
+        throw new AiError(BLOCKED_FRIENDLY_MESSAGE, 'refusal', false);
+      }
       const text = (response.text ?? '').trim();
       if (!text) throw new Error('EMPTY_RESPONSE');
-      return { estimate: EstimateSchema.parse(JSON.parse(text)), usedModel: attempt.model };
+      return {
+        estimate: acceptEstimate(EstimateResponseSchema.parse(JSON.parse(text))),
+        usedModel: attempt.model,
+      };
     } catch (err) {
       lastError = err;
       if (!isOverloaded(err)) break;

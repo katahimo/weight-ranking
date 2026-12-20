@@ -3,8 +3,9 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { AiError, type AvailableAiModel } from './errors';
 import {
   type AiEstimatePayload,
-  EstimateSchema,
+  EstimateResponseSchema,
   SYSTEM_INSTRUCTION,
+  acceptEstimate,
   userPrompt,
 } from './estimateSchema';
 import { DEFAULT_MODELS } from './settings';
@@ -63,7 +64,7 @@ export async function estimateWithClaude(
       system: SYSTEM_INSTRUCTION,
       messages: [{ role: 'user', content: userPrompt(query) }],
       output_config: {
-        format: betaZodOutputFormat(EstimateSchema),
+        format: betaZodOutputFormat(EstimateResponseSchema),
         // 授業中の待ち時間を短くするため、推論量は最小にする
         ...(EFFORT_MODEL_RE.test(model) ? { effort: 'low' as const } : {}),
       },
@@ -77,7 +78,7 @@ export async function estimateWithClaude(
     if (!response.parsed_output) {
       throw new AiError('AI の こたえを よみとれませんでした。もういちど ためしてね。', 'other', true);
     }
-    return { estimate: response.parsed_output, usedModel: response.model };
+    return { estimate: acceptEstimate(response.parsed_output), usedModel: response.model };
   } catch (err) {
     throw toAiError(err);
   }

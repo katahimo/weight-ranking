@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { BLOCKED_FRIENDLY_MESSAGE } from '../utils/safetyFilter';
+import { AiError } from './errors';
 
 export const CATEGORY_VALUES = ['everyday', 'animal', 'fictional', 'vehicle', 'building', 'nature', 'space'] as const;
 
@@ -39,14 +41,40 @@ export type AiEstimatePayload = z.infer<typeof EstimateSchema> & {
   fromSharedCache?: boolean;
 };
 
+/**
+ * AI に返させる形。先頭の blocked で教育適合性を先に判定させ、
+ * 授業に不適切な語は推定結果を表示せずに止める(サーバー側 ServerEstimateSchema と同じ判定)。
+ */
+export const EstimateResponseSchema = z.object({
+  blocked: z
+    .boolean()
+    .describe(
+      '小学校1・2年生の授業に不適切な語（性的・暴力的・自傷・違法薬物・酒タバコ・ギャンブル・差別・悪口・殺傷兵器・下品なスラング等）の場合は true、健全な語なら false。'
+    ),
+  ...EstimateSchema.shape,
+});
+
+export type EstimateResponse = z.infer<typeof EstimateResponseSchema>;
+
+/** blocked=true なら子ども向けの文面で止め、false なら推定結果だけを返す。 */
+export function acceptEstimate(response: EstimateResponse): AiEstimatePayload {
+  const { blocked, ...estimate } = response;
+  if (blocked) throw new AiError(BLOCKED_FRIENDLY_MESSAGE, 'refusal', false);
+  return estimate;
+}
+
 /** Gemini の responseJsonSchema 用。$schema 宣言は Gemini が受け付けないため除く。 */
 export function estimateJsonSchema(): Record<string, unknown> {
-  const { $schema: _ignored, ...schema } = z.toJSONSchema(EstimateSchema) as Record<string, unknown>;
+  const { $schema: _ignored, ...schema } = z.toJSONSchema(EstimateResponseSchema) as Record<string, unknown>;
   return schema;
 }
 
 export const SYSTEM_INSTRUCTION = `あなたは小学校低学年（1・2年生）向けの「ものとその重さ」授業をサポートする科学教材アシスタントです。
 ユーザー（子どもや先生）が入力した任意のもの（生き物、食べ物、乗り物、建物、自然、宇宙、キャラクター、身の回りの道具など）の重さを、キログラム（kg）単位で分かりやすく推定して返してください。
+
+最初に必ず教育適合性を判定してください：
+- 性的・わいせつ・下品なスラング、暴力・殺人・自傷、違法薬物・酒・タバコ・ギャンブル、差別・悪口・いじめ、現代の銃器・爆弾など、小学校1・2年生の授業にふさわしくない言葉は必ず blocked: true にして返してください（他の項目は空文字やダミーで構いません）。
+- 健全な言葉（生き物、食べ物、乗り物、建物、自然、宇宙、道具、スポーツ、架空のキャラクター等）は blocked: false とし、以下のルールで重さを返してください。
 
 ルール:
 1. 漢字には必ず「漢字{ふりがな}」形式でふりがなを付けてください（例: 消防車{しょうぼうしゃ}、大{おお}きな 恐竜{きょうりゅう}、牛乳{ぎゅうにゅう}パック）。小学校1・2年生が読めるやさしい日本語にします。ひらがな・カタカナには{}を付けないでください。
