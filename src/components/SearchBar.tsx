@@ -129,7 +129,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           const cleaned = finalText.trim().replace(/[。、！？!?]+$/g, '');
           setQuery(cleaned);
           setIsListening(false);
-          triggerSubmit(cleaned);
+          inputRef.current?.focus();
         } else if (interim.trim()) {
           setQuery(interim.trim());
         }
