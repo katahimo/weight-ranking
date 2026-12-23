@@ -4,7 +4,7 @@ import { CATEGORY_SHORT_LABELS } from '../data/defaultItems';
 import type { RankedEntry, RankingSortOrder } from '../types';
 import type { EmbeddedImage } from '../utils/embedImages';
 import { type RankingScope, layoutDigits, rankingTitleRuby } from '../utils/rankingView';
-import { type DigitParts, formatWeightCompactPlain } from '../utils/weightMath';
+import { type DigitParts, formatWeightCompactRuby } from '../utils/weightMath';
 import { RubyText } from './RubyText';
 
 export interface RankingSheetProps {
@@ -15,6 +15,10 @@ export interface RankingSheetProps {
   images: Map<string, EmbeddedImage>;
   date: Date;
 }
+
+/** 4 けたの区切りのすき間と、小数点を置くすき間(px) */
+const GROUP_GAP = 3;
+const POINT_GAP = 9;
 
 /**
  * 紙面のスタイル。書き出した HTML は単独で開くので、アプリの CSS や Web フォントに頼らない。
@@ -44,35 +48,52 @@ export const RANKING_SHEET_CSS = `
 .sheet .tag { font-size: 11px; color: #55625D; }
 .sheet .bar { display: flex; margin: 3px 0; }
 .sheet .bar.right { justify-content: flex-end; }
-.sheet .bar i { height: 15px; overflow: hidden; display: flex; align-items: center; justify-content: center;
-  font: 800 10px/1 Arial, sans-serif; color: #fff; background: var(--accent) padding-box; border-left: 1px solid rgba(255,255,255,.55); }
-.sheet .bar i.group { border-left: 3px solid #fff; }
-.sheet .bar i.point { border-left: 3px solid #1E2A26; }
-@media screen and (max-width: 600px) { .sheet .bar i { color: transparent; } }
+.sheet .bar span { height: 20px; display: flex; align-items: center; justify-content: center; color: #1E2A26;
+  background: var(--accent-soft); border: 1px solid var(--accent); border-left-width: 0; border-right-color: var(--accent-line); }
+.sheet .bar span:first-child, .sheet .bar span.group, .sheet .bar span.point { border-left-width: 1px; }
+.sheet .bar span.end { border-right-color: var(--accent); }
+.sheet .bar span.group { margin-left: ${GROUP_GAP}px; }
+.sheet .bar span.point { margin-left: ${POINT_GAP}px; position: relative; }
+.sheet .bar span.point::before { content: ""; position: absolute; left: -7px; bottom: 0; width: 5px; height: 5px; border-radius: 50%; background: #1E2A26; }
+@media screen and (max-width: 600px) { .sheet .bar span { color: transparent; } }
 .sheet .source { font-size: 9px; line-height: 1.5; color: #6B7772; overflow-wrap: anywhere; }
 .sheet .source a { color: inherit; }
 `;
 
-/** 1 マスが小さすぎて数字が読めなくなるけた数 */
-const MAX_COLS_WITH_DIGITS = 45;
-
-const DigitCells: React.FC<{ parts: DigitParts; cols: number; anchor: 'left' | 'right' }> = ({
-  parts,
-  cols,
-  anchor,
-}) => {
+/** 白黒で印刷しても読めるよう、数字は淡い地に濃い色で刷り、棒の長さは枠線でも示す */
+const DigitCells: React.FC<{
+  parts: DigitParts;
+  maxInt: number;
+  maxFrac: number;
+  anchor: 'left' | 'right';
+}> = ({ parts, maxInt, maxFrac, anchor }) => {
   const intLen = parts.int.length;
-  const width = `min(15px, ${100 / cols}%)`;
+  const lastIndex = intLen + parts.frac.length - 1;
+  // 4 けたの区切りは、整数部は一の位から、小数部は小数点から数える
+  const startsGroup = (i: number) => (intLen - i) % 4 === 0;
+  const cols = maxInt + maxFrac;
+  // すき間を引いた残りを等分する。どの行も同じ幅にして、けたの位置をそろえる
+  const gaps =
+    (Math.ceil(maxInt / 4) - 1) * GROUP_GAP +
+    (maxFrac > 0 ? POINT_GAP + (Math.ceil(maxFrac / 4) - 1) * GROUP_GAP : 0);
+  const width = `min(16px, calc((100% - ${gaps}px) / ${cols}))`;
+  const fontSize = cols > 60 ? 11 : 13;
   return (
-    <div className={`bar ${anchor}`} aria-hidden="true">
+    <div
+      className={`bar ${anchor}`}
+      style={{ font: `700 ${fontSize}px/1 Arial, sans-serif` }}
+      aria-hidden="true"
+    >
       {[...(parts.int + parts.frac)].map((digit, i) => {
-        // 4 けたの区切りは、整数部は一の位から、小数部は小数点から数える
         const isPoint = i === intLen;
-        const isGroup = i > 0 && (i < intLen ? (intLen - i) % 4 === 0 : (i - intLen) % 4 === 0);
+        const classes = [
+          isPoint ? 'point' : i > 0 && startsGroup(i) && 'group',
+          (i === lastIndex || startsGroup(i + 1)) && 'end',
+        ];
         return (
-          <i key={i} className={isPoint ? 'point' : isGroup ? 'group' : undefined} style={{ width }}>
-            {cols <= MAX_COLS_WITH_DIGITS ? digit : ''}
-          </i>
+          <span key={i} className={classes.filter(Boolean).join(' ') || undefined} style={{ width }}>
+            {digit}
+          </span>
         );
       })}
     </div>
@@ -89,7 +110,11 @@ export const RankingSheet: React.FC<RankingSheetProps> = ({
 }) => {
   const isLightest = sortOrder === 'lightest';
   const { digitParts, maxInt, maxFrac } = layoutDigits(entries, sortOrder);
-  const style = { '--accent': isLightest ? '#1E7C9B' : '#C8323C' } as React.CSSProperties;
+  const style = {
+    '--accent': isLightest ? '#1E7C9B' : '#C8323C',
+    '--accent-line': isLightest ? '#A3CEDC' : '#EBB4B8',
+    '--accent-soft': isLightest ? '#E3F1F6' : '#FBE9EA',
+  } as React.CSSProperties;
 
   return (
     <div className="sheet" style={style}>
@@ -123,7 +148,9 @@ export const RankingSheet: React.FC<RankingSheetProps> = ({
                   <span className="name">
                     <RubyText text={item.name} />
                   </span>
-                  <span className="weight">{formatWeightCompactPlain(item.weight, counterOf(item))}</span>
+                  <span className="weight">
+                    <RubyText text={formatWeightCompactRuby(item.weight, counterOf(item))} />
+                  </span>
                   <span className="tag">
                     {CATEGORY_SHORT_LABELS[item.category]}
                     {item.isEstimated && '・AI推定'}
@@ -132,7 +159,8 @@ export const RankingSheet: React.FC<RankingSheetProps> = ({
                 {parts && (
                   <DigitCells
                     parts={parts}
-                    cols={maxInt + maxFrac}
+                    maxInt={maxInt}
+                    maxFrac={maxFrac}
                     anchor={isLightest ? 'left' : 'right'}
                   />
                 )}
