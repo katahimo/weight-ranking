@@ -4,7 +4,8 @@ import { isIPv6 } from 'node:net';
 export type PasscodeVerdict = 'ok' | 'missing' | 'wrong' | 'locked';
 
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_DISTINCT_WRONG = 20;
+/** 学校は全員が同じ IP になりやすい。少ないと、数人のいたずらで全員が止まる。 */
+const MAX_DISTINCT_WRONG = 100;
 
 function normalize(passcode: string): string {
   return passcode.normalize('NFKC').trim().toLowerCase();

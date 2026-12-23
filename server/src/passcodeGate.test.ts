@@ -41,23 +41,23 @@ test('同じ間違いを何度送っても 1 回と数える', () => {
   assert.equal(gate.check('school', 'sakura neko pan'), 'ok');
 });
 
-test('違う間違いが 20 個で、その接続元だけ正しいあいことばもロックする', () => {
+test('違う間違いが 100 個で、その接続元だけ正しいあいことばもロックする', () => {
   const { gate, failDistinct } = setup();
-  failDistinct('a', 19);
+  failDistinct('a', 99);
   assert.equal(gate.check('a', 'sakura neko pan'), 'ok');
-  assert.equal(gate.check('a', 'guess-19'), 'wrong');
+  assert.equal(gate.check('a', 'guess-99'), 'wrong');
   assert.equal(gate.check('a', 'sakura neko pan'), 'locked');
   assert.equal(gate.check('b', 'sakura neko pan'), 'ok');
 });
 
 test('ロックは最初の失敗から 10 分で解け、数え直しになる', () => {
   const { clock, gate, failDistinct } = setup();
-  failDistinct('a', 20);
+  failDistinct('a', 100);
   clock.time = 10 * MINUTE - 1;
   assert.equal(gate.check('a', 'sakura neko pan'), 'locked');
   clock.time = 10 * MINUTE;
   assert.equal(gate.check('a', 'sakura neko pan'), 'ok');
-  failDistinct('a', 20);
+  failDistinct('a', 100);
   assert.equal(gate.check('a', 'sakura neko pan'), 'locked');
 });
 
