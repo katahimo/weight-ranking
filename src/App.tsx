@@ -4,7 +4,8 @@ import { AiModelSettingsModal } from './components/AiModelSettingsModal';
 import { BigNumbersModal } from './components/BigNumbersModal';
 import { DictionaryManager } from './components/DictionaryManager';
 import { ItemStage } from './components/ItemStage';
-import { RankingBoard, type RankingScope } from './components/RankingBoard';
+import { RankingBoard } from './components/RankingBoard';
+import type { RankingSheetProps } from './components/RankingSheet';
 import { RubyText } from './components/RubyText';
 import { SearchBar } from './components/SearchBar';
 import { DEFAULT_WEIGHT_ITEMS } from './data/defaultItems';
@@ -13,7 +14,6 @@ import type {
   RankCelebrationType,
   RankEvent,
   RankedEntry,
-  RankingExportFile,
   RankingSortOrder,
   WeightItem,
   WeightValue,
@@ -23,6 +23,9 @@ import {
   playNewRecordFanfare,
   playRevealSound,
 } from './utils/sound';
+import { embedImages } from './utils/embedImages';
+import { downloadRankingHtml, parseRankingFile, printRanking } from './utils/rankingFile';
+import { type RankingScope, entriesInScope } from './utils/rankingView';
 import { fetchFreeItemImage, type FreeItemImage } from './utils/wikiImage';
 import { BLOCKED_FRIENDLY_MESSAGE, checkLocalSafety } from './utils/safetyFilter';
 import {
@@ -154,6 +157,7 @@ export default function App() {
   const [aiSettings, setAiSettings] = useState<AiSettings>(loadAiSettings);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  const [isPreparingSheet, setIsPreparingSheet] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingQuery, setLoadingQuery] = useState('');
   const [lastFailedQuery, setLastFailedQuery] = useState<string | null>(null);
@@ -420,62 +424,47 @@ export default function App() {
     flashNotice('ランキングを クリア しました。');
   };
 
-  const handleExportRanking = () => {
-    const payload: RankingExportFile = {
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      appName: 'ものとその重さ ランキング',
-      entries: ranking,
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const dateStr = new Date().toISOString().slice(0, 10);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `omosa-ranking-${dateStr}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    flashNotice('ランキングを ファイルに 書き出しました！');
+  /** 画面と同じ並び・分野の紙面を用意する。画像の取得に時間がかかるので、その間はボタンを止める */
+  const withRankingSheet = async (use: (sheet: RankingSheetProps) => void | Promise<void>) => {
+    setIsPreparingSheet(true);
+    setErrorMessage(null);
+    try {
+      const inScope = entriesInScope(sortedRanking, rankingScope);
+      const scope = inScope.length > 0 ? rankingScope : 'all';
+      const entries = inScope.length > 0 ? inScope : sortedRanking;
+      const images = await embedImages(entries);
+      await use({ entries, scope, sortOrder, images, date: new Date() });
+    } catch {
+      setErrorMessage('ランキングの 紙面を つくれませんでした。もういちど ためしてください。');
+    } finally {
+      setIsPreparingSheet(false);
+    }
   };
 
-  const handleImportRanking = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result));
-        const rawEntries: RankedEntry[] = Array.isArray(parsed)
-          ? parsed
-          : Array.isArray(parsed?.entries)
-            ? parsed.entries
-            : null;
-        if (!rawEntries) {
-          throw new Error('ファイルの けいしきが ちがいます。');
-        }
-        const valid = rawEntries.filter(
-          (e) => e && typeof e.entryId === 'string' && e.item && e.item.weight
-        );
-        if (valid.length === 0) {
-          throw new Error('よみこめる ランキングデータが ありませんでした。');
-        }
-        const sorted = [...valid].sort((a, b) =>
-          compareWeights(b.item.weight, a.item.weight)
-        );
-        setRanking(sorted);
-        setSelectedEntryId(sorted[0].entryId);
-        setIsRevealed(true);
-        setLatestEvent(null);
-        setErrorMessage(null);
-        flashNotice(`${sorted.length}件の ランキングを 読み込みました！`);
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'ファイルの 読み込みに しっぱいしました。';
-        setErrorMessage(msg);
-      }
-    };
-    reader.readAsText(file);
+  const handlePrintRanking = () => withRankingSheet(printRanking);
+
+  const handleExportRanking = () =>
+    withRankingSheet((sheet) => {
+      downloadRankingHtml(sheet, ranking);
+      flashNotice('ランキングを ファイルに 書き出しました！');
+    });
+
+  const handleImportRanking = async (file: File) => {
+    try {
+      const sorted = parseRankingFile(await file.text()).sort((a, b) =>
+        compareWeights(b.item.weight, a.item.weight)
+      );
+      setRanking(sorted);
+      setSelectedEntryId(sorted[0].entryId);
+      setIsRevealed(true);
+      setLatestEvent(null);
+      setErrorMessage(null);
+      flashNotice(`${sorted.length}件の ランキングを 読み込みました！`);
+    } catch (err: unknown) {
+      setErrorMessage(
+        err instanceof Error ? err.message : 'ファイルの 読み込みに しっぱいしました。'
+      );
+    }
   };
 
   // Dictionary CRUD handlers
@@ -743,6 +732,8 @@ export default function App() {
                   latestEvent={latestEvent}
                   onSelectEntry={handleSelectEntry}
                   onRemoveEntry={handleRemoveEntry}
+                  isPreparingSheet={isPreparingSheet}
+                  onPrint={handlePrintRanking}
                   onExport={handleExportRanking}
                   onImport={handleImportRanking}
                   onClearAll={handleClearRanking}

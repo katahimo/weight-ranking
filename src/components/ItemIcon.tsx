@@ -23,6 +23,12 @@ export const EMOJI_TO_ICON_ID: Record<string, string> = {
   '✏️': 'pencil',
 };
 
+/** 用意したイラストの URL。ファイルがない id もあるので、読めないときの代わりは呼ぶ側で用意する */
+export function itemIconUrl(itemId: string | undefined, emoji: string): string | null {
+  const id = itemId || EMOJI_TO_ICON_ID[emoji];
+  return id ? `${import.meta.env.BASE_URL}img/items/${encodeURIComponent(id)}.webp` : null;
+}
+
 interface ItemIconProps {
   /** アイテムID（public/img/items/<id>.webp を参照） */
   itemId?: string;
@@ -70,7 +76,7 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
   hoverZoom = true,
   darkPreview = false,
 }) => {
-  const resolvedId = itemId || EMOJI_TO_ICON_ID[emoji];
+  const localUrl = itemIconUrl(itemId, emoji);
   const [localFailed, setLocalFailed] = useState(false);
   const [customFailed, setCustomFailed] = useState(false);
   const [wikiFailed, setWikiFailed] = useState(false);
@@ -85,9 +91,9 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
     setCustomFailed(false);
     setWikiFailed(false);
     setZoomPos(null);
-  }, [resolvedId, imageUrl, queryName]);
+  }, [localUrl, imageUrl, queryName]);
 
-  const hasLocal = Boolean(resolvedId && !localFailed);
+  const hasLocal = Boolean(localUrl && !localFailed);
   const hasCustom = Boolean(!hasLocal && imageUrl && !customFailed);
   const shouldTryWiki = Boolean(!hasLocal && !hasCustom && queryName);
 
@@ -139,8 +145,8 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
   let isLocalCutout = false;
   let onImgError: () => void = () => {};
 
-  if (hasLocal && resolvedId) {
-    activeSrc = `${import.meta.env.BASE_URL}img/items/${resolvedId}.webp`;
+  if (hasLocal && localUrl) {
+    activeSrc = localUrl;
     isLocalCutout = true;
     onImgError = () => setLocalFailed(true);
   } else if (hasCustom && imageUrl) {
