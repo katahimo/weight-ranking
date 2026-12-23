@@ -26,8 +26,8 @@
   - **データ管理（辞書編集）**：240件以上の登録データの閲覧・検索・編集・新規追加・初期化に対応
   - **出典リンク & Google検索リンク**：各アイテムに公的機関・一次情報への出典URLと、すぐに写真や解説を見られる Google検索リンクを併記
 - **AI推定(Gemini / Claude)**
-  - 辞書にないものは、選択した AI(Gemini または Claude)が重さを推定する(ふりがな付き説明・身近なものとの比較も生成)
-  - 画面右上の「AIせってい」で、使う AI・API キー・モデルを設定する。設定はブラウザの `localStorage` に保存する
+  - 辞書にないものは AI が重さを推定する(ふりがな付き説明・身近なものとの比較も生成)。サーバーの「みんなのAI」か、利用者自身の API キー(Gemini または Claude)を使う
+  - 画面右上の「AIせってい」で、あいことば、使う AI・API キー・モデルを設定する。設定はブラウザの `localStorage` に保存する
   - 既定のモデルは Gemini が `gemini-3.5-flash-lite`、Claude が `claude-opus-5-5`(推論量 `low`)。モデル一覧は各社 API から取得して選べる
 
 ---
@@ -40,18 +40,56 @@ https://omosa.katahimo.com/ (GitHub Pages。main への push で `.github/workfl
 
 ## 構成
 
-サーバーを持たない静的サイト。AI の呼び出しはブラウザから各社 API へ直接行う。
+静的サイトのフロントエンドと、Cloud Run のサーバー(`server/`。Firestore の共有キャッシュと Vertex AI)で構成する。個人の API キーを使うときは、ブラウザから各社 API を直接呼ぶ。
 
 | 項目 | 内容 |
 | --- | --- |
 | フロントエンド | React 19, TypeScript, Vite, Tailwind CSS v4, Motion, Lucide Icons |
 | AI SDK | `@google/genai`(Gemini)、`@anthropic-ai/sdk`(Claude、`dangerouslyAllowBrowser` でブラウザから呼ぶ)、`zod`(応答の型) |
-| データ保存 | 辞書編集・ランキング・AI 設定(API キーを含む)はブラウザの `localStorage` |
-| 推定結果のキャッシュ | 同じ語・同じモデルの推定はページを開いている間メモリに保持し、API を再度呼ばない |
+| サーバー | Node.js(`node:http`)、`@google-cloud/firestore`、`@google/genai`(Vertex AI) |
+| データ保存 | 辞書編集・ランキング・AI 設定(API キーとあいことばを含む)はブラウザの `localStorage` |
+| 推定結果のキャッシュ | サーバーの推定は Firestore に保存して全員で共有する。ブラウザも、ページを開いている間は推定をメモリに保持する |
+
+### AI で調べる順番
+
+辞書にない語は、次の順で調べる。
+
+1. **共有キャッシュ**: だれかが調べた語は、あいことばも API キーもなしで表示する
+2. **みんなのAI(Vertex AI)**: 新しい語は、サーバーがあいことばを確かめてから調べる。日次・月次の上限は、呼び出す前に 1 回分を数える(AI が失敗しても戻さない)。数えられないときは呼ばない
+3. **個人の API キー**: あいことばがない・違う、上限に達した、サーバーが停止中などのときは、「AIせってい」に入れた本人のキーを使う。キーもなければ、理由を表示して設定画面を開く
+
+### あいことば
+
+- 「AIせってい」の「みんなのAI（あいことば）」に入れて保存すると、このブラウザに残る。「たしかめる」で正誤を確認できる
+- 「QR用リンクをコピー」で、開くだけであいことばが設定されるリンク(`#pass=...`)を作れる。QR コードの画像は別のツールで作る。リンクを知っている人はだれでも「みんなのAI」を使える
+- 4 桁の数字ではなく、3 語くらいの言葉(例の形: `ことば ことば ことば`)にする。全角・半角、大文字・小文字、前後の空白の違いは無視する
+- 同じ接続元(IPv6 は /64 単位)から 10 分間に違う間違いが 20 個届くと、10 分の区切りが終わるまで正しいあいことばも拒否する。この記録はサーバーのインスタンスごとのメモリにあり、再起動すると消え、インスタンス間で共有しない
+
+### サーバーの環境変数
+
+| 変数 | 既定値 | 内容 |
+| --- | --- | --- |
+| `CLASSROOM_PASSCODE` | 未設定 | あいことば。未設定だと、だれでも新しい語を調べられる(起動時に警告を出す) |
+| `DAILY_AI_LIMIT` / `MONTHLY_AI_LIMIT` | `60` / `1000` | Vertex AI の呼び出し上限(日本時間) |
+| `SERVER_AI_ENABLED` | `true` | `false` で新しい語の AI 呼び出しを止める |
+| `SERVER_AI_EXPIRES_AT` | 未設定 | `YYYY-MM-DD`(日本時間)。この日以降は新しい語の AI 呼び出しを止める |
+| `ADMIN_PASSWORD` | 未設定 | 共有キャッシュの削除に使うパスワード |
+| `ALLOWED_ORIGINS` | 公開先と localhost | CORS で許可するオリジン(カンマ区切り) |
+| `GCP_PROJECT` / `GCP_LOCATION` | コード内の既定値 / `global` | Firestore と Vertex AI のプロジェクトとリージョン(`GOOGLE_CLOUD_PROJECT` も使える) |
+| `GEMINI_MODEL` | コード内の既定値 | Vertex AI で使うモデル |
+| `PORT` | `8080` | 待ち受けポート |
+
+### あいことばを導入する順番
+
+1. フロントエンドを公開する(あいことばを送れるようになる)
+2. サーバーを再デプロイする
+3. サーバーに `CLASSROOM_PASSCODE` を設定する
+
+先に `CLASSROOM_PASSCODE` を設定すると、古い画面からは新しい語を「みんなのAI」で調べられなくなる。
 
 ### API キーの扱い
 
-- API キーは利用者のブラウザの `localStorage` にだけ保存し、Google(generativelanguage.googleapis.com)または Anthropic(api.anthropic.com)へ直接送る。このサイトの配信元には送らない
+- API キーは利用者のブラウザの `localStorage` にだけ保存し、Google(generativelanguage.googleapis.com)または Anthropic(api.anthropic.com)へ直接送る。このサイトの配信元やサーバーには送らない
 - 同じブラウザで開いたページのスクリプトからは読み取れる。共用端末では授業後に「AIせってい」でキーを削除する
 - 利用料金は各キーの持ち主に請求される。Claude は Claude Console、Gemini は Google AI Studio で利用上限を設定しておく
 
@@ -66,7 +104,7 @@ npm install
 npm run dev
 ```
 
-http://localhost:3000 を開き、「AIせってい」で API キーを入れる。.env は使わない。
+http://localhost:3000 を開き、「AIせってい」で あいことばか API キーを入れる。フロントエンドは、指定がなければ公開中のサーバーに接続する。別のサーバーは `VITE_API_BASE_URL` で指定し、空にするとサーバーを使わない。
 
 | コマンド | 内容 |
 | --- | --- |
@@ -75,6 +113,8 @@ http://localhost:3000 を開き、「AIせってい」で API キーを入れる
 | `npm run preview` | ビルド結果をポート 3000 で確認 |
 | `npm run lint` | TypeScript の型検査 |
 
+サーバーは `server/` で `npm install` のあと、`npm test`(ビルドとテスト)、`npm start`(起動。Google Cloud の認証情報が必要)を使う。
+
 ---
 
 ## 主なディレクトリ構成
@@ -82,9 +122,10 @@ http://localhost:3000 を開き、「AIせってい」で API キーを入れる
 ```text
 ├── .github/workflows/pages.yml       # GitHub Pages への公開
 ├── index.html                        # HTML エントリポイント
+├── server/src/                       # Cloud Run サーバー(API・あいことば・利用上限・安全フィルタ)
 └── src/
     ├── App.tsx                       # アプリ本体・状態管理
-    ├── ai/                           # AI 推定(settings / gemini / claude / 応答スキーマ)
+    ├── ai/                           # AI 推定(settings / サーバー接続 / あいことばリンク / gemini / claude)
     ├── types.ts                      # 共通型定義
     ├── components/
     │   ├── SearchBar.tsx             # テキスト・音声入力バー
