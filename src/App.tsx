@@ -43,6 +43,7 @@ import {
   modelOf,
   saveAiSettings,
 } from './ai';
+import { takePasscodeFromHash } from './ai/passcodeLink';
 
 const STORAGE_DICT_KEY = 'omosa_classroom_dictionary_v13';
 const STORAGE_RANKING_KEY = 'omosa_classroom_ranking_v1';
@@ -197,6 +198,19 @@ export default function App() {
       setNoticeMessage((prev) => (prev === msg ? null : prev));
     }, 3600);
   }, []);
+
+  // QR用リンク(#pass=...)で開いたら、あいことばを設定に取り込む
+  useEffect(() => {
+    const applyPasscodeLink = () => {
+      const passcode = takePasscodeFromHash();
+      if (!passcode) return;
+      setAiSettings((prev) => ({ ...prev, passcode }));
+      flashNotice('あいことばを せっていしました。');
+    };
+    applyPasscodeLink();
+    window.addEventListener('hashchange', applyPasscodeLink);
+    return () => window.removeEventListener('hashchange', applyPasscodeLink);
+  }, [flashNotice]);
 
   const triggerEventSound = useCallback(
     (type: RankCelebrationType) => {
@@ -364,7 +378,7 @@ export default function App() {
         const retryable = !(err instanceof AiError) || err.retryable;
         setLastFailedQuery(retryable ? query : null);
         setErrorMessage(msg);
-        if (err instanceof AiError && (err.kind === 'no-key' || err.kind === 'auth')) {
+        if (err instanceof AiError && (err.kind === 'no-key' || err.kind === 'passcode' || err.kind === 'auth')) {
           setShowAiSettings(true);
         }
       } finally {
@@ -681,7 +695,7 @@ export default function App() {
                   title={`${PROVIDER_LABELS[aiSettings.provider]}: ${modelOf(aiSettings)}`}
                   aria-label="AI設定をひらく"
                   className={`inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl border text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    !apiKeyOf(aiSettings)
+                    !apiKeyOf(aiSettings) && !aiSettings.passcode
                       ? 'bg-[#E4EFEA] border-[#245E4F] text-[#184237]'
                       : 'bg-white border-[#B7C8C1] text-[#55625D] hover:text-[#1E2A26] hover:border-[#245E4F]'
                   }`}

@@ -11,10 +11,12 @@ export interface ServerEstimateBlocked {
   message: string;
 }
 
+export type PasscodeReason = 'passcode-required' | 'passcode-wrong' | 'passcode-locked';
+
 export interface ServerEstimateFallback {
   ok: false;
   blocked: false;
-  reason: 'not-configured' | 'quota-exceeded' | 'server-paused' | 'network-or-server';
+  reason: 'not-configured' | 'quota-exceeded' | 'server-paused' | 'network-or-server' | PasscodeReason;
   message?: string;
 }
 
@@ -35,7 +37,7 @@ export function getServerApiBaseUrl(): string {
  * Cloud Run バックエンド（共有キャッシュ + Vertex AI 検索グラウンディング + 3層安全フィルタ）へ問い合わせる。
  * クレジット切れ・日次上限・サーバー停止・通信障害時は blocked=false を返し、フロント側で個人APIキーへ自動フォールバックする。
  */
-export async function estimateViaServer(query: string): Promise<ServerEstimateResponse> {
+export async function estimateViaServer(query: string, passcode: string): Promise<ServerEstimateResponse> {
   const baseUrl = getServerApiBaseUrl();
   if (!baseUrl) {
     return { ok: false, blocked: false, reason: 'not-configured' };
@@ -48,7 +50,7 @@ export async function estimateViaServer(query: string): Promise<ServerEstimateRe
     const res = await fetch(`${baseUrl}/api/estimate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ query, passcode }),
       signal: ctrl.signal,
     });
     clearTimeout(timer);
@@ -85,6 +87,13 @@ export async function estimateViaServer(query: string): Promise<ServerEstimateRe
       };
     }
 
+    if (
+      data.code === 'passcode-required' ||
+      data.code === 'passcode-wrong' ||
+      data.code === 'passcode-locked'
+    ) {
+      return { ok: false, blocked: false, reason: data.code, message: data.message };
+    }
     if (data.code === 'quota-exceeded') {
       return { ok: false, blocked: false, reason: 'quota-exceeded', message: data.message };
     }
@@ -96,6 +105,28 @@ export async function estimateViaServer(query: string): Promise<ServerEstimateRe
   } catch {
     clearTimeout(timer);
     return { ok: false, blocked: false, reason: 'network-or-server' };
+  }
+}
+
+export type PasscodeCheck = 'ok' | 'wrong' | 'locked' | 'unreachable';
+
+export async function verifyPasscode(passcode: string): Promise<PasscodeCheck> {
+  const baseUrl = getServerApiBaseUrl();
+  if (!baseUrl) return 'unreachable';
+  try {
+    const res = await fetch(`${baseUrl}/api/passcode/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passcode }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; code?: string };
+    if (res.ok && data.ok) return 'ok';
+    if (data.code === 'passcode-locked') return 'locked';
+    if (data.code === 'passcode-wrong' || data.code === 'passcode-required') return 'wrong';
+    return 'unreachable';
+  } catch {
+    return 'unreachable';
   }
 }
 
