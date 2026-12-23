@@ -3,6 +3,8 @@ import { Firestore, FieldValue } from '@google-cloud/firestore';
 import { GoogleGenAI, HarmBlockThreshold, HarmCategory } from '@google/genai';
 import { z } from 'zod';
 import { BLOCKED_FRIENDLY_MESSAGE, checkLocalSafety, normalizeForSafety } from './safetyFilter.js';
+import { reserveAiCall } from './quota.js';
+import { clientIdFrom, createPasscodeGate, type PasscodeVerdict } from './passcodeGate.js';
 
 const PORT = Number(process.env.PORT || 8080);
 const GCP_PROJECT = process.env.GCP_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || 'gdp-event-n3fb3z';
@@ -13,7 +15,7 @@ const DAILY_AI_LIMIT = Number(process.env.DAILY_AI_LIMIT || 60);
 const MONTHLY_AI_LIMIT = Number(process.env.MONTHLY_AI_LIMIT || 1000);
 /** YYYY-MM-DD (JST)。この日以降は自動で新規AI呼び出しを停止し、キャッシュ参照＆フロントフォールバックへ切替 */
 const SERVER_AI_EXPIRES_AT = (process.env.SERVER_AI_EXPIRES_AT || '').trim();
-const CLASSROOM_PASSCODE = (process.env.CLASSROOM_PASSCODE || '').trim();
+const passcodeGate = createPasscodeGate(process.env.CLASSROOM_PASSCODE || '');
 const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || '').trim();
 const ALLOWED_ORIGINS = (
   process.env.ALLOWED_ORIGINS ||
@@ -156,34 +158,44 @@ async function getMonthlyCount(): Promise<number> {
   }
 }
 
-async function incrementUsageCounts(): Promise<void> {
+async function readJsonBody(req: http.IncomingMessage): Promise<{ query?: unknown; passcode?: unknown } | null> {
   try {
-    await Promise.all([
-      firestore
-        .collection('meta')
-        .doc(`daily_${todayKeyJST()}`)
-        .set({ count: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() }, { merge: true }),
-      firestore
-        .collection('meta')
-        .doc(`monthly_${monthKeyJST()}`)
-        .set({ count: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() }, { merge: true }),
-    ]);
+    const body: unknown = JSON.parse(await readBody(req));
+    return typeof body === 'object' && body !== null ? body : null;
   } catch {
-    // Non-fatal
+    return null;
   }
 }
 
-async function handleEstimate(req: http.IncomingMessage, res: http.ServerResponse, origin?: string) {
-  let parsedBody: { query?: unknown; passcode?: unknown };
-  try {
-    parsedBody = JSON.parse(await readBody(req));
-  } catch {
-    return sendJson(res, 400, { code: 'bad-request', message: 'リクエストの形式が正しくありません。' }, origin);
-  }
+function sendBadRequest(res: http.ServerResponse, origin?: string) {
+  sendJson(res, 400, { code: 'bad-request', message: 'リクエストの形式が正しくありません。' }, origin);
+}
 
-  if (CLASSROOM_PASSCODE && String(parsedBody.passcode || '').trim() !== CLASSROOM_PASSCODE) {
-    return sendJson(res, 401, { code: 'passcode-required', message: '授業用の あいことば が 必要です。' }, origin);
-  }
+const PASSCODE_ERRORS: Record<Exclude<PasscodeVerdict, 'ok'>, { status: number; code: string; message: string }> = {
+  missing: { status: 401, code: 'passcode-required', message: '授業用の あいことば が 必要です。' },
+  wrong: { status: 401, code: 'passcode-wrong', message: 'あいことば が ちがいます。' },
+  locked: { status: 429, code: 'passcode-locked', message: 'まちがいが 多いため、しばらく 待ってください。' },
+};
+
+/** あいことばが通れば true。通らなければエラー応答を返して false。 */
+function admitPasscode(req: http.IncomingMessage, res: http.ServerResponse, passcode: unknown, origin?: string): boolean {
+  const clientId = clientIdFrom(req.headers['x-forwarded-for'], req.socket.remoteAddress);
+  const verdict = passcodeGate.check(clientId, typeof passcode === 'string' ? passcode : '');
+  if (verdict === 'ok') return true;
+  const { status, code, message } = PASSCODE_ERRORS[verdict];
+  sendJson(res, status, { code, message, fallbackAllowed: true }, origin);
+  return false;
+}
+
+async function handleVerifyPasscode(req: http.IncomingMessage, res: http.ServerResponse, origin?: string) {
+  const body = await readJsonBody(req);
+  if (!body) return sendBadRequest(res, origin);
+  if (admitPasscode(req, res, body.passcode, origin)) sendJson(res, 200, { ok: true }, origin);
+}
+
+async function handleEstimate(req: http.IncomingMessage, res: http.ServerResponse, origin?: string) {
+  const parsedBody = await readJsonBody(req);
+  if (!parsedBody) return sendBadRequest(res, origin);
 
   const query = typeof parsedBody.query === 'string' ? parsedBody.query.trim() : '';
   const safety = checkLocalSafety(query);
@@ -226,7 +238,7 @@ async function handleEstimate(req: http.IncomingMessage, res: http.ServerRespons
     console.warn('[Firestore read skipped]:', (err as Error)?.message);
   }
 
-  // 2. クレジット切れ・従量課金防止：停止スイッチ・自動停止日・日次/月次上限チェック
+  // 2. クレジット切れ・従量課金防止：停止スイッチ・自動停止日・あいことば・日次/月次上限チェック
   if (!SERVER_AI_ENABLED || isServerAiExpired()) {
     return sendJson(
       res,
@@ -236,12 +248,29 @@ async function handleEstimate(req: http.IncomingMessage, res: http.ServerRespons
     );
   }
 
-  const [dailyCount, monthlyCount] = await Promise.all([getDailyCount(), getMonthlyCount()]);
-  if (dailyCount >= DAILY_AI_LIMIT || monthlyCount >= MONTHLY_AI_LIMIT) {
+  if (!admitPasscode(req, res, parsedBody.passcode, origin)) return;
+
+  try {
+    const reservation = await reserveAiCall(firestore, {
+      dayKey: todayKeyJST(),
+      monthKey: monthKeyJST(),
+      dailyLimit: DAILY_AI_LIMIT,
+      monthlyLimit: MONTHLY_AI_LIMIT,
+    });
+    if (reservation === 'exhausted') {
+      return sendJson(
+        res,
+        503,
+        { code: 'quota-exceeded', message: 'AI利用上限に達しました。', fallbackAllowed: true },
+        origin
+      );
+    }
+  } catch (err) {
+    console.error('[Quota reservation error]:', (err as Error)?.message);
     return sendJson(
       res,
       503,
-      { code: 'quota-exceeded', message: 'AI利用上限に達しました。', fallbackAllowed: true },
+      { code: 'server-error', message: 'サーバーAIで一時的に調べられませんでした。', fallbackAllowed: true },
       origin
     );
   }
@@ -288,7 +317,6 @@ async function handleEstimate(req: http.IncomingMessage, res: http.ServerRespons
     const { blocked: _b, sourceUrl: _su, sourceName: _sn, ...estimate } = validated;
 
     // 健全な結果のみ Firestore 共有キャッシュへ保存
-    await incrementUsageCounts();
     try {
       await firestore
         .collection('estimates')
@@ -434,6 +462,7 @@ const server = http.createServer(async (req, res) => {
         monthlyCount,
         monthlyLimit: MONTHLY_AI_LIMIT,
         adminConfigured: Boolean(ADMIN_PASSWORD),
+        passcodeRequired: passcodeGate.required,
       },
       origin
     );
@@ -452,9 +481,16 @@ const server = http.createServer(async (req, res) => {
     return handleEstimate(req, res, origin);
   }
 
+  if (req.method === 'POST' && urlPath === '/api/passcode/verify') {
+    return handleVerifyPasscode(req, res, origin);
+  }
+
   return sendJson(res, 404, { code: 'not-found', message: 'Not Found' }, origin);
 });
 
 server.listen(PORT, () => {
   console.log(`omosa-api listening on :${PORT} (project=${GCP_PROJECT}, model=${MODEL_NAME}, ai=${SERVER_AI_ENABLED})`);
+  if (!passcodeGate.required) {
+    console.warn('CLASSROOM_PASSCODE が未設定です。だれでも新しい AI 検索を使えます。');
+  }
 });
