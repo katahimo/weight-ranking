@@ -26,6 +26,7 @@ import {
 import { embedImages } from './utils/embedImages';
 import { downloadRankingHtml, parseRankingFile, printRanking } from './utils/rankingFile';
 import { type RankingScope, entriesInScope } from './utils/rankingView';
+import { syncStoredDictionary, syncStoredRanking } from './utils/syncDefaults';
 import { fetchFreeItemImage, type FreeItemImage } from './utils/wikiImage';
 import { BLOCKED_FRIENDLY_MESSAGE, checkLocalSafety } from './utils/safetyFilter';
 import {
@@ -57,7 +58,7 @@ function loadStoredDictionary(): WeightItem[] {
     if (!raw) return DEFAULT_WEIGHT_ITEMS;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
+      return syncStoredDictionary(parsed);
     }
   } catch {
     // Fallback to defaults
@@ -71,12 +72,7 @@ function loadStoredRanking(): RankedEntry[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      const defaultsById = new Map(DEFAULT_WEIGHT_ITEMS.map((item) => [item.id, item]));
-      return parsed.map((entry: RankedEntry) => {
-        if (!entry?.item || entry.item.isEstimated || entry.item.isCustom) return entry;
-        const latest = defaultsById.get(entry.item.id);
-        return latest ? { ...entry, item: latest } : entry;
-      });
+      return syncStoredRanking(parsed);
     }
   } catch {
     // Fallback to empty
@@ -462,9 +458,7 @@ export default function App() {
 
   const handleImportRanking = async (file: File) => {
     try {
-      const sorted = parseRankingFile(await file.text()).sort((a, b) =>
-        compareWeights(b.item.weight, a.item.weight)
-      );
+      const sorted = syncStoredRanking(parseRankingFile(await file.text()));
       setErrorMessage(null);
       if (ranking.length > 0) {
         setPendingImport(sorted);

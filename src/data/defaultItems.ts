@@ -5,6 +5,7 @@ import { TINY_ITEMS } from './tinyItems';
 import { KID_FAVORITE_ITEMS } from './kidFavorites';
 import { HEAVY_LIGHT_EXTRA_ITEMS } from './heavyLightExtras';
 import { PREHISTORIC_EXTRA_ITEMS } from './prehistoricExtras';
+import { PROMOTED_ITEMS } from './promotedItems';
 
 /**
  * 公的機関・一次論文・公式仕様諸元のみに基づく重さデータ辞書（160件以上）。
@@ -840,7 +841,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     id: 'gorilla',
     name: 'ニシゴリラ',
     plainName: 'ゴリラ',
-    aliases: ['ごりら', 'ゴリラ', 'にしごりら'],
+    aliases: ['ごりら', 'ゴリラ', 'にしごりら', 'キングゴリラ', 'きんぐごりら', 'シルバーバック'],
     sub: 'もりで くらす 力{ちから}づよい ゴリラ（オス）',
     emoji: '🦍',
     category: 'animal',
@@ -1396,7 +1397,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     id: 'yamanote_car',
     name: '山手線{やまのてせん}（1両{りょう}・E235系{けい}）',
     plainName: '山手線（1両）',
-    aliases: ['やまのてせん', '山手線', 'つうきんでんしゃ', '通勤電車'],
+    aliases: ['やまのてせん', '山手線', 'つうきんでんしゃ', '通勤電車', 'JR', 'jr', 'JRの電車', 'ジェイアール'],
     sub: '東京{とうきょう}を はしる みどりいろの 電車{でんしゃ} 1りょうぶん',
     emoji: '🚃',
     category: 'vehicle',
@@ -1837,7 +1838,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     id: 'fuji',
     name: '富士山{ふじさん}',
     plainName: '富士山',
-    aliases: ['ふじさん', 'ふじやま', 'やま', '山', 'ヤマ'],
+    aliases: ['ふじさん', 'ふじやま', 'やま', '山', 'ヤマ', '火山', 'かざん'],
     sub: '日本{にほん}で いちばん 高{たか}い 山{やま}（標高{ひょうこう} 3,776m）',
     emoji: '🗻',
     category: 'nature',
@@ -1851,7 +1852,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     id: 'atmosphere',
     name: '地球{ちきゅう}の 空気{くうき}ぜんぶ（大気{たいき}）',
     plainName: '地球の空気ぜんぶ',
-    aliases: ['くうき', '空気', 'たいき', '大気', '地球の大気'],
+    aliases: ['くうき', '空気', 'たいき', '大気', '地球の大気', '空', 'そら'],
     sub: '地球{ちきゅう}を つつむ 空気{くうき}ぜんぶにも 重{おも}さが あるよ！',
     emoji: '💨',
     category: 'nature',
@@ -1960,7 +1961,7 @@ const BASE_WEIGHT_ITEMS: WeightItem[] = [
     id: 'earth',
     name: '地球{ちきゅう}',
     plainName: '地球',
-    aliases: ['ちきゅう', 'アース', 'せかい', '世界'],
+    aliases: ['ちきゅう', 'アース', 'せかい', '世界', '惑星', 'わくせい'],
     sub: 'わたしたちが すんでいる 星{ほし}',
     emoji: '🌍',
     category: 'space',
@@ -2108,6 +2109,7 @@ export const DEFAULT_WEIGHT_ITEMS: WeightItem[] = [
   ...KID_FAVORITE_ITEMS,
   ...HEAVY_LIGHT_EXTRA_ITEMS,
   ...PREHISTORIC_EXTRA_ITEMS,
+  ...PROMOTED_ITEMS,
 ].sort((a, b) => compareWeights(a.weight, b.weight));
 
 export const CATEGORY_LABELS: Record<string, string> = {

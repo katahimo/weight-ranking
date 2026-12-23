@@ -827,7 +827,7 @@ export const EXTRA_ANIMAL_ITEMS: WeightItem[] = [
     id: 'quetzalcoatlus',
     name: 'ケツァルコアトルス',
     plainName: 'ケツァルコアトルス',
-    aliases: ['けつぁるこあとるす', 'けつあるこあとるす', '翼竜'],
+    aliases: ['けつぁるこあとるす', 'けつあるこあとるす', '翼竜', 'ケタルコアロルス', 'けたるこあろるす'],
     sub: 'キリンくらいの たかさで そらを とんだ 史上最大級{しじょうさいだいきゅう}の 翼竜{よくりゅう}',
     emoji: '🦅',
     category: 'animal',
