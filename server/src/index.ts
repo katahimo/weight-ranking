@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { Firestore, FieldValue } from '@google-cloud/firestore';
-import { GoogleGenAI, HarmBlockThreshold, HarmCategory } from '@google/genai';
+import { GoogleGenAI, HarmBlockThreshold, HarmCategory, ThinkingLevel } from '@google/genai';
 import { z } from 'zod';
 import { BLOCKED_FRIENDLY_MESSAGE, checkLocalSafety, normalizeForSafety } from './safetyFilter.js';
 import { reserveAiCall } from './quota.js';
@@ -9,7 +9,7 @@ import { clientIdFrom, createPasscodeGate, type PasscodeVerdict } from './passco
 const PORT = Number(process.env.PORT || 8080);
 const GCP_PROJECT = process.env.GCP_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || 'gdp-event-n3fb3z';
 const GCP_LOCATION = process.env.GCP_LOCATION || 'global';
-const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
+const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const SERVER_AI_ENABLED = (process.env.SERVER_AI_ENABLED ?? 'true').toLowerCase() === 'true';
 const DAILY_AI_LIMIT = Number(process.env.DAILY_AI_LIMIT || 60);
 const MONTHLY_AI_LIMIT = Number(process.env.MONTHLY_AI_LIMIT || 1000);
@@ -284,6 +284,8 @@ async function handleEstimate(req: http.IncomingMessage, res: http.ServerRespons
       config: {
         systemInstruction: SYSTEM_INSTRUCTION,
         temperature: 0.1,
+        // 出力料金と待ち時間を抑える。gemini-3.8-flash は MINIMAL に対応していない
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         tools: [{ googleSearch: {} }],
         safetySettings: [
           { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE },

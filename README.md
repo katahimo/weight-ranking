@@ -76,7 +76,7 @@ https://omosa.katahimo.com/ (GitHub Pages。main への push で `.github/workfl
 | `ADMIN_PASSWORD` | 未設定 | 共有キャッシュの削除に使うパスワード |
 | `ALLOWED_ORIGINS` | 公開先と localhost | CORS で許可するオリジン(カンマ区切り) |
 | `GCP_PROJECT` / `GCP_LOCATION` | コード内の既定値 / `global` | Firestore と Vertex AI のプロジェクトとリージョン(`GOOGLE_CLOUD_PROJECT` も使える) |
-| `GEMINI_MODEL` | コード内の既定値 | Vertex AI で使うモデル |
+| `GEMINI_MODEL` | コード内の既定値 | Vertex AI で使うモデル。thinking は `LOW` で呼ぶため、`LOW` に対応するモデルを指定する |
 | `PORT` | `8080` | 待ち受けポート |
 
 ### あいことばを導入する順番
