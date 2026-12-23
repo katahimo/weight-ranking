@@ -420,7 +420,16 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
               いまの {entries.length}件は きえて、ファイルの {pendingImportCount}件に
               いれかわります。いいですか？
             </p>
-            <div className="flex items-center justify-end gap-1.5">
+            <div className="flex flex-wrap items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={onExport}
+                disabled={entries.length === 0 || isPreparingSheet}
+                className="mr-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:border-[#2A5D84] hover:text-[#2A5D84] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                <span>{isPreparingSheet ? '保存中…' : 'いまのを 保存'}</span>
+              </button>
               <button
                 type="button"
                 autoFocus
@@ -432,7 +441,8 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
               <button
                 type="button"
                 onClick={onConfirmImport}
-                className="px-2.5 py-1.5 rounded-lg bg-[#245E4F] text-xs font-bold text-white hover:bg-[#184237] cursor-pointer whitespace-nowrap"
+                disabled={isPreparingSheet}
+                className="px-2.5 py-1.5 rounded-lg bg-[#245E4F] text-xs font-bold text-white hover:bg-[#184237] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
               >
                 いれかえる
               </button>
