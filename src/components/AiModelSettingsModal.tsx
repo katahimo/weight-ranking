@@ -137,7 +137,8 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      // 日本語入力の変換を取り消す Esc では閉じない
+      if (e.key === 'Escape' && !e.isComposing) onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -227,13 +228,15 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                   <div className="relative flex-1">
                     <input
                       id="ai-passcode"
-                      type={showPasscode ? 'text' : 'password'}
+                      // password 型は日本語入力が無効になるため、text 型のまま表示だけ伏せる
+                      type="text"
+                      lang="ja"
                       autoComplete="off"
                       autoCapitalize="none"
                       spellCheck={false}
                       value={draft.passcode}
                       onChange={(e) => changePasscode(e.target.value)}
-                      className="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-line bg-white font-mono text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+                      className={`w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-line bg-white font-mono text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 ${showPasscode ? '' : '[-webkit-text-security:disc]'}`}
                     />
                     <button
                       type="button"
