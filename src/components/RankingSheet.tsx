@@ -4,7 +4,7 @@ import { CATEGORY_SHORT_LABELS } from '../data/defaultItems';
 import type { RankedEntry, RankingSortOrder } from '../types';
 import type { EmbeddedImage } from '../utils/embedImages';
 import { type RankingScope, layoutDigits, rankingTitleRuby } from '../utils/rankingView';
-import { type DigitParts, formatWeightCompactPlain } from '../utils/weightMath';
+import { type DigitParts, formatWeightCompactRuby } from '../utils/weightMath';
 import { RubyText } from './RubyText';
 
 export interface RankingSheetProps {
@@ -44,17 +44,14 @@ export const RANKING_SHEET_CSS = `
 .sheet .tag { font-size: 11px; color: #55625D; }
 .sheet .bar { display: flex; margin: 3px 0; }
 .sheet .bar.right { justify-content: flex-end; }
-.sheet .bar i { height: 15px; overflow: hidden; display: flex; align-items: center; justify-content: center;
-  font: 800 10px/1 Arial, sans-serif; color: #fff; background: var(--accent) padding-box; border-left: 1px solid rgba(255,255,255,.55); }
+.sheet .bar i { height: 17px; display: flex; align-items: center; justify-content: center;
+  font: 800 11px/1 Arial, sans-serif; color: #fff; background: var(--accent) padding-box; border-left: 1px solid rgba(255,255,255,.55); }
 .sheet .bar i.group { border-left: 3px solid #fff; }
 .sheet .bar i.point { border-left: 3px solid #1E2A26; }
 @media screen and (max-width: 600px) { .sheet .bar i { color: transparent; } }
 .sheet .source { font-size: 9px; line-height: 1.5; color: #6B7772; overflow-wrap: anywhere; }
 .sheet .source a { color: inherit; }
 `;
-
-/** 1 マスが小さすぎて数字が読めなくなるけた数 */
-const MAX_COLS_WITH_DIGITS = 45;
 
 const DigitCells: React.FC<{ parts: DigitParts; cols: number; anchor: 'left' | 'right' }> = ({
   parts,
@@ -71,7 +68,7 @@ const DigitCells: React.FC<{ parts: DigitParts; cols: number; anchor: 'left' | '
         const isGroup = i > 0 && (i < intLen ? (intLen - i) % 4 === 0 : (i - intLen) % 4 === 0);
         return (
           <i key={i} className={isPoint ? 'point' : isGroup ? 'group' : undefined} style={{ width }}>
-            {cols <= MAX_COLS_WITH_DIGITS ? digit : ''}
+            {digit}
           </i>
         );
       })}
@@ -123,7 +120,9 @@ export const RankingSheet: React.FC<RankingSheetProps> = ({
                   <span className="name">
                     <RubyText text={item.name} />
                   </span>
-                  <span className="weight">{formatWeightCompactPlain(item.weight, counterOf(item))}</span>
+                  <span className="weight">
+                    <RubyText text={formatWeightCompactRuby(item.weight, counterOf(item))} />
+                  </span>
                   <span className="tag">
                     {CATEGORY_SHORT_LABELS[item.category]}
                     {item.isEstimated && '・AI推定'}

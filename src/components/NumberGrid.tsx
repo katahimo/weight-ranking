@@ -6,6 +6,7 @@ import {
   getIntegerDigitsString,
   splitIntoFourDigitGroups,
   unitLabelRuby,
+  stripRuby,
 } from '../utils/weightMath';
 import { RubyText } from './RubyText';
 
@@ -186,7 +187,7 @@ export const NumberGrid: React.FC<NumberGridProps> = ({
       <div
         key={animateKey}
         className="flex flex-wrap items-end justify-center gap-x-2.5 gap-y-3 max-w-full"
-        aria-label={`4マスごとの位取り表（${display.compactPlain}）`}
+        aria-label={`4マスごとの位取り表（${stripRuby(display.compactRuby)}）`}
       >
         <FourCellBlocks intDigits={display.count.digits} space={space} compact={compact} />
         <div

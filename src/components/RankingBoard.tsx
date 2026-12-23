@@ -24,7 +24,7 @@ import {
   layoutDigits,
   rankingTitleRuby,
 } from '../utils/rankingView';
-import { formatWeightCompactPlain } from '../utils/weightMath';
+import { formatWeightCompactRuby } from '../utils/weightMath';
 import { counterOf } from '../data/counters';
 import { DigitBar } from './DigitBar';
 import { RubyText } from './RubyText';
@@ -344,7 +344,12 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
                                     isLightestMode ? 'text-[#1E8FB3]' : 'text-[#C8323C]'
                                   }`}
                                 >
-                                  {formatWeightCompactPlain(entry.item.weight, counterOf(entry.item))}
+                                  <RubyText
+                                    text={formatWeightCompactRuby(
+                                      entry.item.weight,
+                                      counterOf(entry.item)
+                                    )}
+                                  />
                                 </span>
                                 {activeScope === 'all' && (
                                   <>

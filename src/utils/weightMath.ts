@@ -150,8 +150,8 @@ export interface WeightDisplayInfo {
   /** Reading with ruby syntax WITHOUT unit (e.g. "5972𥝱{じょ}", "300"). g-count はこ数の読み */
   readingRuby: string;
   unit: 'kg' | 'g';
-  /** Plain compact display WITH unit (e.g. "5972𥝱 kg", "300 g", "1万こで 1g") */
-  compactPlain: string;
+  /** 単位つきの短い表示。ふりがな記法 (e.g. "5972𥝱{じょ} kg", "300 g", "1万{まん}こで 1g") */
+  compactRuby: string;
   gramsValue?: number;
   count?: WeightCountInfo;
   subHelperRuby?: string;
@@ -223,7 +223,7 @@ export function describeWeightDisplay(weight: WeightValue, counter = 'こ'): Wei
             kind: 'kg',
             readingRuby: '1',
             unit: 'kg',
-            compactPlain: '1 kg',
+            compactRuby: '1 kg',
           };
         }
         const gStr = String(rounded);
@@ -231,7 +231,7 @@ export function describeWeightDisplay(weight: WeightValue, counter = 'こ'): Wei
           kind: 'g',
           readingRuby: gStr,
           unit: 'g',
-          compactPlain: `${gStr} g`,
+          compactRuby: `${gStr} g`,
           gramsValue: rounded,
           subHelperRuby: `${toPlainDecimalString(kg)} kg（1kgは 1000g）`,
         };
@@ -243,7 +243,7 @@ export function describeWeightDisplay(weight: WeightValue, counter = 'こ'): Wei
         kind: 'g-count',
         readingRuby: count.readingRuby,
         unit: 'g',
-        compactPlain: `${count.approx ? 'やく ' : ''}${stripRuby(count.readingRuby)}${stripRuby(counter)}で 1g`,
+        compactRuby: `${count.approx ? 'やく ' : ''}${count.readingRuby}${counter}で 1g`,
         count,
       };
     }
@@ -254,7 +254,7 @@ export function describeWeightDisplay(weight: WeightValue, counter = 'こ'): Wei
     kind: 'kg',
     readingRuby,
     unit: 'kg',
-    compactPlain: `${stripRuby(readingRuby)} kg`,
+    compactRuby: `${readingRuby} kg`,
   };
 }
 
@@ -262,7 +262,12 @@ export function describeWeightDisplay(weight: WeightValue, counter = 'こ'): Wei
  * Returns a plain-text compact reading (without ruby braces) for tables/ranking rows.
  */
 export function formatWeightCompactPlain(weight: WeightValue, counter?: string): string {
-  return describeWeightDisplay(weight, counter).compactPlain;
+  return stripRuby(formatWeightCompactRuby(weight, counter));
+}
+
+/** formatWeightCompactPlain のふりがなつき。RubyText で表示する */
+export function formatWeightCompactRuby(weight: WeightValue, counter?: string): string {
+  return describeWeightDisplay(weight, counter).compactRuby;
 }
 
 /**
