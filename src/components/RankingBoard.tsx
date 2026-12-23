@@ -3,6 +3,7 @@ import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
   Download,
+  Printer,
   Sparkles,
   Trash2,
   Trophy,
@@ -10,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import type { ItemCategory, RankEvent, RankedEntry, RankingSortOrder } from '../types';
+import type { RankEvent, RankedEntry, RankingSortOrder } from '../types';
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
@@ -18,16 +19,16 @@ import {
   CATEGORY_SHORT_LABELS,
 } from '../data/defaultItems';
 import {
-  formatWeightCompactPlain,
-  getGramFromOneDigits,
-  getKgIntegerDigits,
-} from '../utils/weightMath';
+  type RankingScope,
+  entriesInScope,
+  layoutDigits,
+  rankingTitleRuby,
+} from '../utils/rankingView';
+import { formatWeightCompactPlain } from '../utils/weightMath';
 import { counterOf } from '../data/counters';
 import { DigitBar } from './DigitBar';
 import { RubyText } from './RubyText';
 import { ItemIcon } from './ItemIcon';
-
-export type RankingScope = 'all' | ItemCategory;
 
 interface RankingBoardProps {
   entries: RankedEntry[];
@@ -39,6 +40,9 @@ interface RankingBoardProps {
   latestEvent: RankEvent | null;
   onSelectEntry: (entryId: string) => void;
   onRemoveEntry: (entryId: string) => void;
+  /** 印刷・書き出しの紙面を用意している間 true */
+  isPreparingSheet: boolean;
+  onPrint: () => void;
   onExport: () => void;
   onImport: (file: File) => void;
   onClearAll: () => void;
@@ -80,6 +84,8 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
   latestEvent,
   onSelectEntry,
   onRemoveEntry,
+  isPreparingSheet,
+  onPrint,
   onExport,
   onImport,
   onClearAll,
@@ -98,25 +104,15 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
     return counts;
   }, [entries]);
 
-  const visibleEntries = useMemo(() => {
-    if (activeScope === 'all') return entries;
-    return entries.filter((e) => e.item.category === activeScope);
-  }, [entries, activeScope]);
+  const visibleEntries = useMemo(
+    () => entriesInScope(entries, activeScope),
+    [entries, activeScope]
+  );
 
-  // 「0 の並び」グラフ: 各行の数字と、小数点をそろえるための最大けた数
-  // 重い順は 1kg の位を右端に、軽い順は 1g の位を左端にそろえる。範囲外の行はグラフなし
-  const { digitParts, maxInt, maxFrac } = useMemo(() => {
-    const toParts = sortOrder === 'lightest' ? getGramFromOneDigits : getKgIntegerDigits;
-    const parts = new Map(visibleEntries.map((e) => [e.entryId, toParts(e.item.weight)]));
-    let mi = 1;
-    let mf = 0;
-    for (const p of parts.values()) {
-      if (!p) continue;
-      mi = Math.max(mi, p.int.length);
-      mf = Math.max(mf, p.frac.length);
-    }
-    return { digitParts: parts, maxInt: mi, maxFrac: mf };
-  }, [visibleEntries, sortOrder]);
+  const { digitParts, maxInt, maxFrac } = useMemo(
+    () => layoutDigits(visibleEntries, sortOrder),
+    [visibleEntries, sortOrder]
+  );
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -127,12 +123,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
   };
 
   const isLightestMode = sortOrder === 'lightest';
-  const boardTitleRuby =
-    activeScope === 'all'
-      ? isLightestMode
-        ? '小{ちい}さいもの ランキング'
-        : '大{おお}きいもの ランキング'
-      : `${CATEGORY_RUBY_LABELS[activeScope] ?? activeScope} ランキング`;
+  const boardTitleRuby = rankingTitleRuby(activeScope, sortOrder);
 
   const barPalette = isLightestMode ? LIGHT_BAR_COLORS : HEAVY_BAR_COLORS;
 
@@ -406,7 +397,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
         <input
           ref={fileInputRef}
           type="file"
-          accept=".json,application/json"
+          accept=".html,.htm,.json,text/html,application/json"
           onChange={handleFileChange}
           className="hidden"
           aria-label="ランキングファイルを読み込む"
@@ -438,11 +429,20 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={onPrint}
+              disabled={visibleEntries.length === 0 || isPreparingSheet}
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:border-[#245E4F] hover:text-[#245E4F] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Printer className="w-3.5 h-3.5 shrink-0" />
+              <span>印刷</span>
+            </button>
             <button
               type="button"
               onClick={onExport}
-              disabled={entries.length === 0}
+              disabled={entries.length === 0 || isPreparingSheet}
               className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:border-[#2A5D84] hover:text-[#2A5D84] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
