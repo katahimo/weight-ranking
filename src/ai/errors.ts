@@ -2,7 +2,7 @@
 export class AiError extends Error {
   constructor(
     message: string,
-    readonly kind: 'no-key' | 'auth' | 'quota' | 'not-found' | 'busy' | 'refusal' | 'other',
+    readonly kind: 'no-key' | 'passcode' | 'auth' | 'quota' | 'not-found' | 'busy' | 'refusal' | 'other',
     readonly retryable: boolean
   ) {
     super(message);

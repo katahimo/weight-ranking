@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, ExternalLink, Eye, EyeOff, KeyRound, RefreshCw, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
 import {
   type AiProvider,
@@ -10,6 +10,8 @@ import {
   listModels,
   modelOf,
 } from '../ai';
+import { buildPasscodeLink } from '../ai/passcodeLink';
+import { type PasscodeCheck, getServerApiBaseUrl, verifyPasscode } from '../ai/serverClient';
 
 interface AiModelSettingsModalProps {
   open: boolean;
@@ -19,6 +21,14 @@ interface AiModelSettingsModalProps {
 }
 
 const PROVIDERS: AiProvider[] = ['gemini', 'claude'];
+
+const PASSCODE_CHECK_LABELS: Record<PasscodeCheck | 'checking', string> = {
+  checking: 'たしかめています...',
+  ok: 'あいことばは あっています。下の「保存」を押してください。',
+  wrong: 'あいことばが ちがいます。',
+  locked: 'まちがいが多いため、10分ほど待ってからためしてください。',
+  unreachable: 'サーバーにつながらず、たしかめられませんでした。',
+};
 
 interface KeySource {
   /** API キーを発行するページ */
@@ -79,6 +89,17 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
   const [models, setModels] = useState<Partial<Record<AiProvider, AvailableAiModel[]>>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [passcodeCheck, setPasscodeCheck] = useState<PasscodeCheck | 'checking' | null>(null);
+  const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(null);
+  // 入力が変わったあとに届いた古い結果を捨てるための世代番号
+  const passcodeVersion = useRef(0);
+
+  const resetPasscodeStatus = useCallback(() => {
+    passcodeVersion.current += 1;
+    setPasscodeCheck(null);
+    setCopyResult(null);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -86,7 +107,9 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
     setTab(settings.provider);
     setShowKey(false);
     setError(null);
-  }, [open, settings]);
+    setShowPasscode(false);
+    resetPasscodeStatus();
+  }, [open, settings, resetPasscodeStatus]);
 
   const fetchModels = useCallback(async (provider: AiProvider, apiKey: string) => {
     setIsLoading(true);
@@ -116,6 +139,31 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
   const selectedModel = modelOf(draft, tab);
   const tabModels = models[tab] ?? [];
   const source = KEY_SOURCES[tab];
+  const hasServer = Boolean(getServerApiBaseUrl());
+  const passcode = draft.passcode.trim();
+
+  const changePasscode = (value: string) => {
+    setDraft((d) => ({ ...d, passcode: value }));
+    resetPasscodeStatus();
+  };
+
+  const handleVerify = async () => {
+    const version = passcodeVersion.current;
+    setPasscodeCheck('checking');
+    const result = await verifyPasscode(passcode);
+    if (version === passcodeVersion.current) setPasscodeCheck(result);
+  };
+
+  const handleCopyLink = async () => {
+    const version = passcodeVersion.current;
+    let result: 'copied' | 'failed' = 'copied';
+    try {
+      await navigator.clipboard.writeText(buildPasscodeLink(passcode));
+    } catch {
+      result = 'failed';
+    }
+    if (version === passcodeVersion.current) setCopyResult(result);
+  };
 
   const handleSave = () => {
     onSave({
@@ -123,6 +171,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
       provider: tab,
       geminiApiKey: draft.geminiApiKey.trim(),
       claudeApiKey: draft.claudeApiKey.trim(),
+      passcode,
     });
     onClose();
   };
@@ -160,6 +209,83 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
         </div>
 
         <div className="p-6 overflow-y-auto flex-1 flex flex-col gap-5">
+          {hasServer && (
+            <>
+              <section className="flex flex-col gap-2">
+                <label htmlFor="ai-passcode" className="text-sm font-extrabold text-ink">
+                  みんなのAI（あいことば）
+                </label>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <input
+                      id="ai-passcode"
+                      type={showPasscode ? 'text' : 'password'}
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      value={draft.passcode}
+                      onChange={(e) => changePasscode(e.target.value)}
+                      className="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-line bg-white font-mono text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasscode((v) => !v)}
+                      aria-label={showPasscode ? 'あいことばをかくす' : 'あいことばを表示する'}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-sub hover:text-ink cursor-pointer"
+                    >
+                      {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {draft.passcode && (
+                    <button
+                      type="button"
+                      onClick={() => changePasscode('')}
+                      aria-label="あいことばを削除"
+                      className="px-3 rounded-xl border border-line bg-white text-sub hover:text-danger hover:border-danger/50 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleVerify}
+                    disabled={!passcode || passcodeCheck === 'checking'}
+                    className="px-3.5 py-2 rounded-xl bg-ink hover:bg-ink/85 disabled:opacity-60 text-white text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    たしかめる
+                  </button>
+                  {passcode && (
+                    <button
+                      type="button"
+                      onClick={handleCopyLink}
+                      className="px-3 py-2 rounded-xl bg-white border border-line text-xs font-bold text-sub hover:text-ink hover:border-accent transition-colors cursor-pointer"
+                    >
+                      QR用リンクをコピー
+                    </button>
+                  )}
+                </div>
+                <div role="status" className="text-xs font-bold text-ink">
+                  {passcodeCheck && <p>{PASSCODE_CHECK_LABELS[passcodeCheck]}</p>}
+                  {copyResult && (
+                    <p>{copyResult === 'copied' ? 'リンクをコピーしました。' : 'コピーできませんでした。'}</p>
+                  )}
+                </div>
+                <p className="text-xs text-sub leading-relaxed">
+                  QR用リンクを知っている人は、だれでも みんなのAI を使えます。配る相手に気をつけてください。
+                </p>
+              </section>
+
+              <div className="border-t border-line pt-4">
+                <h3 className="text-sm font-extrabold text-ink">自分の APIキー（あいことばがない人向け）</h3>
+                <p className="text-xs text-sub mt-1 leading-relaxed">
+                  あいことばがなくても、自分の APIキーを入れると AI で調べられます。
+                </p>
+              </div>
+            </>
+          )}
+
           {/* プロバイダー選択 */}
           <div role="radiogroup" aria-label="使う AI" className="grid grid-cols-2 gap-2 p-1 bg-cream rounded-xl border border-line">
             {PROVIDERS.map((p) => {

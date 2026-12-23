@@ -6,6 +6,8 @@ export interface AiSettings {
   claudeApiKey: string;
   geminiModel: string;
   claudeModel: string;
+  /** みんなのAI(サーバー)を使うためのあいことば */
+  passcode: string;
 }
 
 export const DEFAULT_MODELS: Record<AiProvider, string> = {
@@ -27,6 +29,7 @@ const DEFAULT_SETTINGS: AiSettings = {
   claudeApiKey: '',
   geminiModel: DEFAULT_MODELS.gemini,
   claudeModel: DEFAULT_MODELS.claude,
+  passcode: '',
 };
 
 function str(value: unknown, fallback: string): string {
@@ -44,6 +47,7 @@ export function loadAiSettings(): AiSettings {
         claudeApiKey: str(parsed.claudeApiKey, ''),
         geminiModel: str(parsed.geminiModel, '') || DEFAULT_MODELS.gemini,
         claudeModel: str(parsed.claudeModel, '') || DEFAULT_MODELS.claude,
+        passcode: str(parsed.passcode, ''),
       };
     }
     const legacyModel = localStorage.getItem(LEGACY_MODEL_KEY)?.trim();
