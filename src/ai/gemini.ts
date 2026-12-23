@@ -73,10 +73,10 @@ function modelSortScore(id: string): number {
   const fixed: Record<string, number> = {
     [DEFAULT_MODEL]: 1000,
     [FALLBACK_MODEL]: 950,
-    'gemini-3.8-flash': 880,
     'gemini-3.7-flash': 870,
     'gemini-3.6-flash': 860,
     'gemini-3.5-flash': 850,
+    'gemini-3.5-flash-lite': 830,
     'gemini-3.1-flash-lite': 820,
     'gemini-2.5-flash-lite': 760,
     'gemini-2.5-flash': 750,

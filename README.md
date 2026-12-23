@@ -29,7 +29,7 @@
 - **AI推定(Gemini / Claude)**
   - 辞書にないものは AI が重さを推定する(ふりがな付き説明・身近なものとの比較も生成)。サーバーの「みんなのAI」か、利用者自身の API キー(Gemini または Claude)を使う
   - 画面右上の「AIせってい」で、あいことば、使う AI・API キー・モデルを設定する。設定はブラウザの `localStorage` に保存する
-  - 既定のモデルは Gemini が `gemini-3.5-flash-lite`、Claude が `claude-opus-5-5`(推論量 `low`)。モデル一覧は各社 API から取得して選べる
+  - 既定のモデルは Gemini が `gemini-3.8-flash`(推論量 `low`)、Claude が `claude-opus-5-5`(推論量 `low`)。モデル一覧は各社 API から取得して選べる
 
 ---
 

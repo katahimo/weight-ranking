@@ -11,7 +11,7 @@ export interface AiSettings {
 }
 
 export const DEFAULT_MODELS: Record<AiProvider, string> = {
-  gemini: 'gemini-3.5-flash-lite',
+  gemini: 'gemini-3.8-flash',
   claude: 'claude-opus-5-5',
 };
 
@@ -20,7 +20,10 @@ export const PROVIDER_LABELS: Record<AiProvider, string> = {
   claude: 'Claude',
 };
 
-const STORAGE_KEY = 'omosa_ai_settings_v2';
+const STORAGE_KEY = 'omosa_ai_settings_v3';
+const V2_STORAGE_KEY = 'omosa_ai_settings_v2';
+/** v2 は選ばなくても既定モデルを保存していた。この値のままなら、いまの既定モデルに移す。 */
+const V2_DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const LEGACY_MODEL_KEY = 'omosa_ai_model_v1';
 
 const DEFAULT_SETTINGS: AiSettings = {
@@ -38,9 +41,11 @@ function str(value: unknown, fallback: string): string {
 
 export function loadAiSettings(): AiSettings {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const current = localStorage.getItem(STORAGE_KEY);
+    const raw = current ?? localStorage.getItem(V2_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AiSettings>;
+      if (current === null && parsed.geminiModel === V2_DEFAULT_GEMINI_MODEL) parsed.geminiModel = '';
       return {
         provider: parsed.provider === 'claude' ? 'claude' : 'gemini',
         geminiApiKey: str(parsed.geminiApiKey, ''),
@@ -61,6 +66,7 @@ export function loadAiSettings(): AiSettings {
 export function saveAiSettings(settings: AiSettings): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    localStorage.removeItem(V2_STORAGE_KEY);
     localStorage.removeItem(LEGACY_MODEL_KEY);
   } catch {
     // 容量超過などは無視する
