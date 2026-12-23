@@ -785,7 +785,7 @@ export default function App() {
         settings={aiSettings}
         onSave={(next) => {
           setAiSettings(next);
-          flashNotice(`AI を「${PROVIDER_LABELS[next.provider]}（${modelOf(next)}）」に設定しました。`);
+          flashNotice('AI設定を保存しました。');
         }}
       />
     </div>
