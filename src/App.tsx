@@ -157,6 +157,8 @@ export default function App() {
   const [aiSettings, setAiSettings] = useState<AiSettings>(loadAiSettings);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  /** 読み込んだファイルの中身。今のランキングと入れ替えてよいか確認している間だけ入る */
+  const [pendingImport, setPendingImport] = useState<RankedEntry[] | null>(null);
   const [isPreparingSheet, setIsPreparingSheet] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingQuery, setLoadingQuery] = useState('');
@@ -449,17 +451,26 @@ export default function App() {
       flashNotice('ランキングを ファイルに 書き出しました！');
     });
 
+  const replaceRanking = (entries: RankedEntry[]) => {
+    setRanking(entries);
+    setSelectedEntryId(entries[0].entryId);
+    setIsRevealed(true);
+    setLatestEvent(null);
+    setPendingImport(null);
+    flashNotice(`${entries.length}件の ランキングを 読み込みました！`);
+  };
+
   const handleImportRanking = async (file: File) => {
     try {
       const sorted = parseRankingFile(await file.text()).sort((a, b) =>
         compareWeights(b.item.weight, a.item.weight)
       );
-      setRanking(sorted);
-      setSelectedEntryId(sorted[0].entryId);
-      setIsRevealed(true);
-      setLatestEvent(null);
       setErrorMessage(null);
-      flashNotice(`${sorted.length}件の ランキングを 読み込みました！`);
+      if (ranking.length > 0) {
+        setPendingImport(sorted);
+      } else {
+        replaceRanking(sorted);
+      }
     } catch (err: unknown) {
       setErrorMessage(
         err instanceof Error ? err.message : 'ファイルの 読み込みに しっぱいしました。'
@@ -736,6 +747,9 @@ export default function App() {
                   onPrint={handlePrintRanking}
                   onExport={handleExportRanking}
                   onImport={handleImportRanking}
+                  pendingImportCount={pendingImport?.length ?? null}
+                  onConfirmImport={() => pendingImport && replaceRanking(pendingImport)}
+                  onCancelImport={() => setPendingImport(null)}
                   onClearAll={handleClearRanking}
                 />
               </div>

@@ -45,6 +45,10 @@ interface RankingBoardProps {
   onPrint: () => void;
   onExport: () => void;
   onImport: (file: File) => void;
+  /** 入れ替えの確認待ちのとき、読み込むファイルの件数 */
+  pendingImportCount: number | null;
+  onConfirmImport: () => void;
+  onCancelImport: () => void;
   onClearAll: () => void;
 }
 
@@ -88,6 +92,9 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
   onPrint,
   onExport,
   onImport,
+  pendingImportCount,
+  onConfirmImport,
+  onCancelImport,
   onClearAll,
 }) => {
   const [confirmClear, setConfirmClear] = useState(false);
@@ -403,7 +410,35 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
           aria-label="ランキングファイルを読み込む"
         />
 
-        {confirmClear ? (
+        {pendingImportCount !== null ? (
+          <div
+            role="alertdialog"
+            aria-label="ランキングの入れ替えの確認"
+            className="flex flex-col gap-2 bg-[#FDF3D8] border border-[#E9AA33] rounded-xl px-3 py-2.5"
+          >
+            <p className="text-xs font-bold leading-relaxed text-[#1E2A26]">
+              いまの {entries.length}件は きえて、ファイルの {pendingImportCount}件に
+              いれかわります。いいですか？
+            </p>
+            <div className="flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                autoFocus
+                onClick={onCancelImport}
+                className="px-2.5 py-1.5 rounded-lg bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:bg-[#F5F8F6] cursor-pointer whitespace-nowrap"
+              >
+                やめる
+              </button>
+              <button
+                type="button"
+                onClick={onConfirmImport}
+                className="px-2.5 py-1.5 rounded-lg bg-[#245E4F] text-xs font-bold text-white hover:bg-[#184237] cursor-pointer whitespace-nowrap"
+              >
+                いれかえる
+              </button>
+            </div>
+          </div>
+        ) : confirmClear ? (
           <div className="flex items-center justify-between gap-2 bg-[#FBEDEE] border border-[#EBC2C5] rounded-xl px-3 py-2">
             <span className="text-xs font-bold text-[#9E2530]">
               ぜんぶ けしますか？
