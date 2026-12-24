@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, EyeOff, Maximize2, Minimize2, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
+import { Download, Eye, EyeOff, Maximize2, Minimize2, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
 import { AiModelSettingsModal } from './components/AiModelSettingsModal';
 import { BigNumbersModal } from './components/BigNumbersModal';
 import { DictionaryManager } from './components/DictionaryManager';
@@ -562,7 +562,7 @@ export default function App() {
           </button>
 
           {/* Zone 2: Clean single-line text navigation links */}
-          <nav className="flex items-center gap-4 sm:gap-8 text-sm lg:text-base font-bold">
+          <nav className="flex items-center gap-4 lg:gap-8 text-sm lg:text-base font-bold">
             <button
               type="button"
               onClick={() => setActiveTab('lesson')}
@@ -592,6 +592,14 @@ export default function App() {
             >
               大きな数のなまえ
             </button>
+            <a
+              href="/worksheet/omosa-worksheet.pdf"
+              download="重さしらべワークシート.pdf"
+              className="hidden md:inline-flex items-center gap-1.5 py-1 border-b-2 border-transparent text-[#55625D] hover:text-[#1E2A26] transition-colors whitespace-nowrap shrink-0"
+            >
+              <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+              ワークシート
+            </a>
           </nav>
 
           {/* Zone 3: 1 primary action */}
