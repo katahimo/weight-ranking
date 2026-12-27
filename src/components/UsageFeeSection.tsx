@@ -17,12 +17,7 @@ const USAGE_FEES: UsageFee[] = [
   { yen: 500, paymentUrl: null },
 ];
 
-interface UsageFeeSectionProps {
-  /** あいことばを確認できた人にだけ支払いボタンを出す */
-  passcodeVerified: boolean;
-}
-
-export function UsageFeeSection({ passcodeVerified }: UsageFeeSectionProps) {
+export function UsageFeeSection() {
   const payable = USAGE_FEES.flatMap(({ yen, paymentUrl }) => (paymentUrl ? [{ yen, paymentUrl }] : []));
 
   return (
@@ -48,12 +43,8 @@ export function UsageFeeSection({ passcodeVerified }: UsageFeeSectionProps) {
       <p>
         よろしければ、お気持ちで利用料をお支払いください。お支払いは任意です。支払わなくても、すべての機能を同じように使えます。
       </p>
-      <p className="font-bold text-ink">
-        {USAGE_FEES.map(({ yen }) => `${yen}円`).join('・')}（税込）から選べます。1 回払いで、自動で続けて請求されることはありません。
-      </p>
       {payable.length === 0 && <p>お支払いの受付は準備中です。</p>}
-      {payable.length > 0 && !passcodeVerified && <p>あいことばを確認すると、支払いボタンを表示します。</p>}
-      {payable.length > 0 && passcodeVerified && (
+      {payable.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {payable.map(({ yen, paymentUrl }) => (
             <a

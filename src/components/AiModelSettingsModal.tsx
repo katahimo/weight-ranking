@@ -294,7 +294,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                 </p>
               </section>
 
-              <UsageFeeSection passcodeVerified={passcodeCheck === 'ok'} />
+              {passcodeCheck === 'ok' && <UsageFeeSection />}
 
               <div className="border-t border-line pt-4">
                 {passcodeCheck === 'ok' && (
