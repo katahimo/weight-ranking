@@ -89,7 +89,7 @@ https://omosa.katahimo.com/ (GitHub Pages。main への push で `.github/workfl
 
 先に `CLASSROOM_PASSCODE` を設定すると、古い画面からは新しい語を「みんなのAI」で調べられなくなる。
 
-### 検索AI利用料(おこころざし)
+### 検索AI利用料
 
 AI設定画面に、みんなのAI の利用料の案内を表示する。支払いは任意で、支払いの有無で機能は変わらない。
 

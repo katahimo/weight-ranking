@@ -31,10 +31,10 @@ export function UsageFeeSection({ passcodeVerified }: UsageFeeSectionProps) {
       className="rounded-xl border border-line bg-paper-2 p-3.5 flex flex-col gap-2 text-xs text-sub leading-relaxed"
     >
       <h3 id="usage-fee-title" className="text-sm font-extrabold text-ink">
-        検索AI利用料（おこころざし）　先生・保護者の方へ
+        検索AI利用料　先生・保護者の方へ
       </h3>
       <p>
-        「みんなのAI」で、じしょにない「もの」の重さを調べる機能の利用料です。役に立ったら、任意でお支払いください。お支払いがなくても、使える機能は同じです。
+        登録されていないものの重さを、AI が調べる機能の利用料です。お気持ちで、任意でお支払いください。お支払いがなくても、使える機能は同じです。
       </p>
       <p>
         AI で新しく 100 回調べると、API 料金が約 1.2 ドル（約 200 円）かかります。これまでの使用量と{' '}
