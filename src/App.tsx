@@ -48,6 +48,7 @@ import {
   saveAiSettings,
 } from './ai';
 import { takePasscodeFromHash } from './ai/passcodeLink';
+import { COMMERCE_DISCLOSURE_URL } from './components/UsageFeeSection';
 
 const STORAGE_DICT_KEY = 'omosa_classroom_dictionary_v13';
 const STORAGE_RANKING_KEY = 'omosa_classroom_ranking_v1';
@@ -773,12 +774,20 @@ export default function App() {
 
       <footer className="max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 pt-2 text-xs text-[#55625D] flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
         <span>重さのデータは出典つきの辞書から表示します。辞書にないものは AI が推定します。</span>
-        <a
-          href="https://katahimo.com/"
-          className="font-bold text-[#245E4F] underline-offset-2 hover:underline"
-        >
-          制作: かたひも
-        </a>
+        <span className="flex flex-wrap gap-x-4 gap-y-1">
+          <a
+            href={COMMERCE_DISCLOSURE_URL}
+            className="font-bold text-[#245E4F] underline-offset-2 hover:underline"
+          >
+            特定商取引法に基づく表記
+          </a>
+          <a
+            href="https://katahimo.com/"
+            className="font-bold text-[#245E4F] underline-offset-2 hover:underline"
+          >
+            制作: かたひも
+          </a>
+        </span>
       </footer>
 
       <BigNumbersModal

@@ -12,6 +12,7 @@ import {
 } from '../ai';
 import { buildPasscodeLink } from '../ai/passcodeLink';
 import { type PasscodeCheck, getServerApiBaseUrl, verifyPasscode } from '../ai/serverClient';
+import { UsageFeeSection } from './UsageFeeSection';
 
 interface AiModelSettingsModalProps {
   open: boolean;
@@ -292,6 +293,8 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                   QR用リンクを知っている人は、だれでも みんなのAI を使えます。配る相手に気をつけてください。
                 </p>
               </section>
+
+              <UsageFeeSection passcodeVerified={passcodeCheck === 'ok'} />
 
               <div className="border-t border-line pt-4">
                 {passcodeCheck === 'ok' && (

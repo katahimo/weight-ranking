@@ -89,6 +89,13 @@ https://omosa.katahimo.com/ (GitHub Pages。main への push で `.github/workfl
 
 先に `CLASSROOM_PASSCODE` を設定すると、古い画面からは新しい語を「みんなのAI」で調べられなくなる。
 
+### 利用料(チップ)
+
+AI設定画面に、みんなのAI の利用料の案内を表示する。支払いは任意で、支払いの有無で機能は変わらない。
+
+- 金額と Stripe の Payment Link は `src/components/UsageFeeSection.tsx` の `USAGE_FEES` に書く。金額を変えるときは、特定商取引法に基づく表記(https://katahimo.com/tokushoho/)も直す
+- 支払いボタンは、Payment Link を設定した金額だけ、あいことばを確認できた人に表示する
+
 ### API キーの扱い
 
 - API キーは利用者のブラウザの `localStorage` にだけ保存し、Google(generativelanguage.googleapis.com)または Anthropic(api.anthropic.com)へ直接送る。このサイトの配信元やサーバーには送らない
