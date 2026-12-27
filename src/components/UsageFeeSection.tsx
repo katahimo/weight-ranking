@@ -34,10 +34,7 @@ export function UsageFeeSection({ passcodeVerified }: UsageFeeSectionProps) {
         検索AI利用料　先生・保護者の方へ
       </h3>
       <p>
-        登録されていないものの重さを、AI が調べる機能の利用料です。お気持ちで、任意でお支払いください。お支払いがなくても、使える機能は同じです。
-      </p>
-      <p>
-        AI で新しく 100 回調べると、API 料金が約 1.2 ドル（約 200 円）かかります。これまでの使用量と{' '}
+        このアプリに登録されていないものは、AI が重さを調べます。AI が新しく調べるたびに、運営者に料金がかかります。目安は 100 回で約 200 円です（
         <a
           href={API_PRICING_URL}
           target="_blank"
@@ -45,11 +42,14 @@ export function UsageFeeSection({ passcodeVerified }: UsageFeeSectionProps) {
           className="font-bold text-accent-ink underline underline-offset-2"
         >
           Google の公式料金
-        </a>{' '}
-        からの試算です。
+        </a>
+        から計算）。
+      </p>
+      <p>
+        よろしければ、お気持ちで利用料をお支払いください。お支払いは任意です。支払わなくても、すべての機能を同じように使えます。
       </p>
       <p className="font-bold text-ink">
-        {USAGE_FEES.map(({ yen }) => `${yen}円`).join('・')}（税込）から選択、1回払い
+        {USAGE_FEES.map(({ yen }) => `${yen}円`).join('・')}（税込）から選べます。1 回払いで、自動で続けて請求されることはありません。
       </p>
       {payable.length === 0 && <p>お支払いの受付は準備中です。</p>}
       {payable.length > 0 && !passcodeVerified && <p>あいことばを確認すると、支払いボタンを表示します。</p>}
