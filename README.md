@@ -89,12 +89,13 @@ https://omosa.katahimo.com/ (GitHub Pages。main への push で `.github/workfl
 
 先に `CLASSROOM_PASSCODE` を設定すると、古い画面からは新しい語を「みんなのAI」で調べられなくなる。
 
-### 利用料(チップ)
+### 検索AI利用料(おこころざし)
 
 AI設定画面に、みんなのAI の利用料の案内を表示する。支払いは任意で、支払いの有無で機能は変わらない。
 
 - 金額と Stripe の Payment Link は `src/components/UsageFeeSection.tsx` の `USAGE_FEES` に書く。金額を変えるときは、特定商取引法に基づく表記(https://katahimo.com/tokushoho/)も直す
 - 支払いボタンは、Payment Link を設定した金額だけ、あいことばを確認できた人に表示する
+- API 料金の目安は、1 回平均で入力 627・出力 1,471 トークン(10 回の実績)、`gemini-3.8-flash` の 2027 年 1 月からの単価(100 万トークンあたり入力 1.50 ドル、出力 7.50 ドル)、1 ドル 162 円で計算した。Google 検索は無料枠内とする。モデルや単価が変わったら画面の金額も直す
 
 ### API キーの扱い
 
