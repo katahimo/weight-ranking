@@ -24,11 +24,11 @@ interface AiModelSettingsModalProps {
 const PROVIDERS: AiProvider[] = ['gemini', 'claude'];
 
 const PASSCODE_CHECK_LABELS: Record<PasscodeCheck | 'checking', string> = {
-  checking: 'たしかめています...',
-  ok: 'あいことばは あっています。',
-  wrong: 'あいことばが ちがいます。',
-  locked: 'まちがいが多いため、10分ほど待ってからためしてください。',
-  unreachable: 'サーバーにつながらず、たしかめられませんでした。',
+  checking: '合言葉を確認しています...',
+  ok: '合言葉を確認しました。',
+  wrong: '合言葉が正しくありません。',
+  locked: '入力の誤りが続いたため、確認を一時停止しています。10分ほど待ってから、もう一度お試しください。',
+  unreachable: 'サーバーに接続できず、合言葉を確認できませんでした。',
 };
 
 interface KeySource {
@@ -61,8 +61,8 @@ const KEY_SOURCES: Record<AiProvider, KeySource> = {
     label: 'Claude Console を開く',
     placeholder: 'sk-ant-...',
     steps: [
-      'Claude Console にログインする(はじめての場合はアカウントを作る)',
-      '「Create Key」を押し、名前を付けてキーを作る',
+      'Claude Console にログインする(初めての場合はアカウントを作成する)',
+      '「Create Key」を押し、名前を付けてキーを作成する',
       '表示されたキー(sk-ant- で始まる文字列)をコピーし、上の欄に貼り付ける。キーは作成時に 1 回だけ表示される',
     ],
     note: '使うには、前払いのクレジットの購入が必要です。',
@@ -205,13 +205,13 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
               <span>AI設定（先生向け）</span>
             </h2>
             <p className="text-sm text-sub mt-1 leading-relaxed">
-              じしょにない「もの」を調べるときに使う AI と APIキーを設定します。設定はこのブラウザの中だけに保存されます。
+              アプリに登録されていないものを調べる AI を設定します。設定は、このブラウザにのみ保存されます。
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="とじる"
+            aria-label="閉じる"
             className="p-2 rounded-xl bg-white border border-line text-ink hover:bg-cream transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
@@ -223,7 +223,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
             <>
               <section className="flex flex-col gap-2">
                 <label htmlFor="ai-passcode" className="text-sm font-extrabold text-ink">
-                  みんなのAI（あいことば）
+                  みんなのAI（合言葉）
                 </label>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
@@ -242,7 +242,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowPasscode((v) => !v)}
-                      aria-label={showPasscode ? 'あいことばをかくす' : 'あいことばを表示する'}
+                      aria-label={showPasscode ? '合言葉を隠す' : '合言葉を表示する'}
                       className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-sub hover:text-ink cursor-pointer"
                     >
                       {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -252,7 +252,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => changePasscode('')}
-                      aria-label="あいことばを削除"
+                      aria-label="合言葉を削除"
                       className="px-3 rounded-xl border border-line bg-white text-sub hover:text-danger hover:border-danger/50 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -266,7 +266,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                     disabled={!passcode || passcodeCheck === 'checking'}
                     className="px-3.5 py-2 rounded-xl bg-ink hover:bg-ink/85 disabled:opacity-60 text-white text-xs font-bold transition-colors cursor-pointer"
                   >
-                    たしかめる
+                    確認する
                   </button>
                   {passcode && (
                     <button
@@ -282,7 +282,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                   {passcodeCheck && (
                     <p>
                       {PASSCODE_CHECK_LABELS[passcodeCheck]}
-                      {passcodeCheck === 'ok' && !isSavedPasscode && '下の「保存」を押してください。'}
+                      {passcodeCheck === 'ok' && !isSavedPasscode && '下の「保存」を押すと設定が完了します。'}
                     </p>
                   )}
                   {copyResult && (
@@ -290,7 +290,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                   )}
                 </div>
                 <p className="text-xs text-sub leading-relaxed">
-                  QR用リンクを知っている人は、だれでも みんなのAI を使えます。配る相手に気をつけてください。
+                  QR用リンクには合言葉が含まれます。リンクを開いた人は誰でも「みんなのAI」を使えるため、共有する相手にご注意ください。
                 </p>
               </section>
 
@@ -304,18 +304,18 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                     onClick={() => setShowApiKeys((v) => !v)}
                     className="text-xs font-bold text-sub underline underline-offset-2 hover:text-ink cursor-pointer"
                   >
-                    {showApiKeys ? '自分の APIキーの設定をとじる' : `予備の APIキーを設定する（${hasAnyKey ? 'キーあり' : 'キーなし'}）`}
+                    {showApiKeys ? '自分の APIキーの設定を閉じる' : `予備の APIキーを設定する（${hasAnyKey ? 'キーあり' : 'キーなし'}）`}
                   </button>
                 )}
                 {apiKeysVisible && (
                   <div className={passcodeCheck === 'ok' ? 'mt-4' : ''}>
                     <h3 className="text-sm font-extrabold text-ink">
-                      {passcodeCovers ? '自分の APIキー（予備）' : '自分の APIキー（あいことばがない人向け）'}
+                      {passcodeCovers ? '自分の APIキー（予備）' : '自分の APIキー（合言葉をお持ちでない方）'}
                     </h3>
                     <p className="text-xs text-sub mt-1 leading-relaxed">
                       {passcodeCovers
-                        ? 'みんなのAI が上限や停止で使えないときに、このキーで調べます。'
-                        : 'あいことばがなくても、自分の APIキーを入れると AI で調べられます。'}
+                        ? '「みんなのAI」が利用上限や停止で使えないときに、このキーを使って調べます。'
+                        : '合言葉がなくても、ご自身の APIキーを設定すると AI で調べられます。'}
                     </p>
                   </div>
                 )}
@@ -326,7 +326,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
           {apiKeysVisible && (
             <>
               {/* プロバイダー選択 */}
-              <div role="radiogroup" aria-label="使う AI" className="grid grid-cols-2 gap-2 p-1 bg-cream rounded-xl border border-line">
+              <div role="radiogroup" aria-label="使用する AI" className="grid grid-cols-2 gap-2 p-1 bg-cream rounded-xl border border-line">
                 {PROVIDERS.map((p) => {
                   const active = p === tab;
                   const hasKey = Boolean(apiKeyOf(draft, p));
@@ -379,7 +379,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowKey((v) => !v)}
-                      aria-label={showKey ? 'キーをかくす' : 'キーを表示する'}
+                      aria-label={showKey ? 'キーを隠す' : 'キーを表示する'}
                       className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-sub hover:text-ink cursor-pointer"
                     >
                       {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -399,7 +399,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
                 <div className="rounded-xl border border-line bg-paper-2 p-3.5 flex flex-col gap-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-extrabold text-ink">
-                      {PROVIDER_LABELS[tab]} の API キーの取り方
+                      {PROVIDER_LABELS[tab]} の APIキーの取得方法
                     </span>
                     <a
                       href={source.url}
@@ -439,7 +439,7 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
               <section className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-sub">使うモデル</div>
+                    <div className="text-xs font-bold text-sub">使用するモデル</div>
                     <div className="font-mono text-sm font-bold text-ink truncate">{selectedModel}</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -514,8 +514,8 @@ export const AiModelSettingsModal: React.FC<AiModelSettingsModalProps> = ({
 
               <div className="bg-cream border border-line rounded-xl p-3.5 text-xs text-sub leading-relaxed">
                 <span className="font-extrabold text-ink">APIキーの扱い：</span>
-                キーはこのブラウザの localStorage に保存し、{PROVIDER_LABELS[tab]} の API へ直接送ります。ほかのサーバーには送りません。
-                共用の端末では、授業のあとにキーを削除してください。
+                キーはこのブラウザの localStorage に保存し、{PROVIDER_LABELS[tab]} の API へ直接送ります。他のサーバーには送りません。
+                共用の端末では、授業の後にキーを削除してください。
               </div>
             </>
           )}
