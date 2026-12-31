@@ -124,7 +124,7 @@ http://localhost:3000 を開き、「AIせってい」で あいことばか API
 | `npm run lint` | TypeScript の型検査 |
 | `npm run worksheet` | ワークシートの PDF（`public/worksheet/`）を作り直す。BIZ UDPGothic と Chrome が必要（場所は `CHROME_PATH` で指定できる） |
 
-サーバーは `server/` で `npm install` のあと、`npm test`(ビルドとテスト)、`npm start`(起動。Google Cloud の認証情報が必要)を使う。
+サーバーは Node.js 22 以上が必要。`server/` で `npm install` のあと、`npm test`(ビルドとテスト)、`npm start`(起動。Google Cloud の認証情報が必要)を使う。
 
 ---
 
