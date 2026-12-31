@@ -133,6 +133,7 @@ http://localhost:3000 を開き、「AIせってい」で あいことばか API
 ```text
 ├── .github/workflows/pages.yml       # GitHub Pages への公開
 ├── index.html                        # HTML エントリポイント
+├── scripts/cutout.py                 # アイテム画像の白い背景を透明にする
 ├── server/src/                       # Cloud Run サーバー(API・あいことば・利用上限・安全フィルタ)
 └── src/
     ├── App.tsx                       # アプリ本体・状態管理
