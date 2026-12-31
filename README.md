@@ -62,7 +62,7 @@ https://omosa.katahimo.com/ (GitHub Pages。main への push で `.github/workfl
 
 ### あいことば
 
-- 「AIせってい」の「みんなのAI（あいことば）」に入れて保存すると、このブラウザに残る。「たしかめる」で正誤を確認できる
+- 「AIせってい」の「みんなのAI（合言葉）」に入れて保存すると、このブラウザに残る。「確認する」で正誤を確認できる
 - 「QR用リンクをコピー」で、開くだけであいことばが設定されるリンク(`#pass=...`)を作れる。QR コードの画像は別のツールで作る。リンクを知っている人はだれでも「みんなのAI」を使える
 - 4 桁の数字ではなく、3 語くらいの言葉(例の形: `ことば ことば ことば`)にする。全角・半角、大文字・小文字、前後の空白の違いは無視する
 - 同じ接続元(IPv6 は /64 単位)から 10 分間に違う間違いが 100 個届くと、10 分の区切りが終わるまで正しいあいことばも拒否する。この記録はサーバーのインスタンスごとのメモリにあり、再起動すると消え、インスタンス間で共有しない
@@ -88,6 +88,14 @@ https://omosa.katahimo.com/ (GitHub Pages。main への push で `.github/workfl
 3. サーバーに `CLASSROOM_PASSCODE` を設定する
 
 先に `CLASSROOM_PASSCODE` を設定すると、古い画面からは新しい語を「みんなのAI」で調べられなくなる。
+
+### 検索AI利用料
+
+あいことばを確認できた人にだけ、AI設定画面に みんなのAI の利用料の案内と支払いボタンを表示する。フッターからは、誰でも案内ページ(https://katahimo.com/kensaku-ai/)を開ける。支払いは任意で、支払いの有無で機能は変わらない。
+
+- 金額と Stripe の Payment Link は `src/components/UsageFeeSection.tsx` の `USAGE_FEES` に書く。金額を変えるときは、検索AI利用料の案内(https://katahimo.com/kensaku-ai/)と特定商取引法に基づく表記(https://katahimo.com/tokushoho/)も直す
+- 支払いボタンは、Payment Link を設定した金額だけ表示する
+- API 料金の目安は、1 回平均で入力 627・出力 1,471 トークン(10 回の実績)、`gemini-3.8-flash` の 2027 年 1 月からの単価(100 万トークンあたり入力 1.50 ドル、出力 7.50 ドル)、1 ドル 162 円で計算した。Google 検索は無料枠内とする。モデルや単価が変わったら画面の金額も直す
 
 ### API キーの扱い
 
@@ -116,7 +124,7 @@ http://localhost:3000 を開き、「AIせってい」で あいことばか API
 | `npm run lint` | TypeScript の型検査 |
 | `npm run worksheet` | ワークシートの PDF（`public/worksheet/`）を作り直す。BIZ UDPGothic と Chrome が必要（場所は `CHROME_PATH` で指定できる） |
 
-サーバーは `server/` で `npm install` のあと、`npm test`(ビルドとテスト)、`npm start`(起動。Google Cloud の認証情報が必要)を使う。
+サーバーは Node.js 22 以上が必要。`server/` で `npm install` のあと、`npm test`(ビルドとテスト)、`npm start`(起動。Google Cloud の認証情報が必要)を使う。
 
 ---
 
