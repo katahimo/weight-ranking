@@ -255,3 +255,23 @@ ruby rt {
     display: block !important;
   }
 }
+
+/* くわしい説明(重さの解説・出典)。文字色と大きさは置き場所に合わせる */
+.item-details {
+  overflow-wrap: anywhere;
+}
+.item-details summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 2;
+}
+.item-details p {
+  margin-top: 0.25rem;
+  line-height: 2;
+}
+.item-details a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

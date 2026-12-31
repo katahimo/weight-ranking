@@ -34,6 +34,7 @@ import {
 } from '../utils/weightMath';
 import { NumberGrid } from './NumberGrid';
 import { RubyText } from './RubyText';
+import { ItemDetails } from './ItemDetails';
 import { ItemIcon } from './ItemIcon';
 
 interface DictionaryManagerProps {
@@ -336,7 +337,7 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
               <RubyText text="保持{ほじ}データ（じしょ）の 閲覧{えつらん}・編集{へんしゅう}・追加{ついか}" />
             </h2>
             <p className="text-sm text-[#55625D] mt-1">
-              とうろくされている {items.length}件のデータは、AI推定をつかわずに 出典つきで すぐ表示されます。
+              とうろくされている {items.length}件のデータは、AI推定をつかわずに すぐ表示されます。出典は「くわしい説明」にあります。
             </p>
           </div>
 
@@ -531,7 +532,7 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                     <th className="py-3.5 px-4">もの（検索語）</th>
                     <th className="py-3.5 px-4">重さ</th>
                     <th className="py-3.5 px-4">カテゴリ</th>
-                    <th className="py-3.5 px-4">出典 / 検索回数</th>
+                    <th className="py-3.5 px-4">検索回数 / くわしい説明</th>
                     <th className="py-3.5 px-4 text-right">そうさ</th>
                   </tr>
                 </thead>
@@ -573,15 +574,6 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                               {rec.hitCount}回
                             </span>
                             <a
-                              href={`https://ja.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(asItem.plainName)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-[#D5E0DB] text-[#2A5D84] hover:border-[#2A5D84] font-bold"
-                            >
-                              <span>Wikipedia</span>
-                              <ExternalLink className="w-3 h-3 shrink-0" />
-                            </a>
-                            <a
                               href={buildGoogleSearchUrl(asItem.plainName)}
                               target="_blank"
                               rel="noopener noreferrer"
@@ -591,6 +583,17 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                               <ExternalLink className="w-3 h-3 shrink-0" />
                             </a>
                           </div>
+                          <ItemDetails item={asItem} className="mt-1.5 text-xs text-[#55625D]">
+                            <p>
+                              <a
+                                href={`https://ja.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(asItem.plainName)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Wikipediaで しらべる
+                              </a>
+                            </p>
+                          </ItemDetails>
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
@@ -641,7 +644,7 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                 <th className="py-3.5 px-4">もの</th>
                 <th className="py-3.5 px-4">重さ</th>
                 <th className="py-3.5 px-4">カテゴリ</th>
-                <th className="py-3.5 px-4">出典 / 区分</th>
+                <th className="py-3.5 px-4">くわしい説明</th>
                 <th className="py-3.5 px-4 text-right">そうさ</th>
               </tr>
             </thead>
@@ -684,19 +687,8 @@ export const DictionaryManager: React.FC<DictionaryManagerProps> = ({
                         <BookOpen className="w-3.5 h-3.5 text-[#2E7A4E] shrink-0 mt-0.5" />
                       )}
                       <div className="space-y-1 min-w-0">
-                        <div className="line-clamp-2">{item.source}</div>
+                        <ItemDetails item={item} />
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          {item.sourceUrl && /^https?:\/\//i.test(item.sourceUrl) && (
-                            <a
-                              href={item.sourceUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[#2A5D84] hover:underline font-bold"
-                            >
-                              <span>出典URL</span>
-                              <ExternalLink className="w-3 h-3 shrink-0" />
-                            </a>
-                          )}
                           <a
                             href={buildGoogleSearchUrl(item.plainName)}
                             target="_blank"

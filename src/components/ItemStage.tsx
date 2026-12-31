@@ -11,6 +11,7 @@ import {
 } from '../utils/weightMath';
 import { NumberGrid } from './NumberGrid';
 import { RubyText } from './RubyText';
+import { ItemDetails } from './ItemDetails';
 import { ItemIcon } from './ItemIcon';
 
 interface ItemStageProps {
@@ -535,68 +536,16 @@ export const ItemStage: React.FC<ItemStageProps> = ({
         )}
       </div>
 
-      {/* Bottom Source / Estimation Provenance Bar */}
+      {/* くわしい説明(解説・出典)と関連そうさ */}
       <div
-        className={`relative z-10 pt-4 border-t flex flex-wrap items-center justify-between gap-3 text-sm ${
+        className={`relative z-10 pt-4 border-t flex flex-wrap items-start justify-between gap-3 text-sm ${
           isSpace ? 'border-[#2E3C70] text-[#AEB8DA]' : 'border-[#D5E0DB] text-[#55625D]'
         }`}
       >
-        {item.isEstimated ? (
-          <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-            <div className={`font-bold flex items-center gap-1.5 ${isSpace ? 'text-[#86C8FF]' : 'text-[#2A5D84]'}`}>
-              <Sparkles className="w-4 h-4 shrink-0" />
-              <span>
-                <RubyText text="AIによる 独自推定{どくじすいてい}（おおよその 重{おも}さです）" />
-              </span>
-            </div>
-            {item.estimateReason && (
-              <p className="text-xs opacity-90">{item.estimateReason}</p>
-            )}
-            {item.imageUrl && item.imageAttributionUrl && (
-              <div className="pt-0.5">
-                <a
-                  href={item.imageAttributionUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-1 text-xs underline underline-offset-2 transition-colors ${
-                    isSpace
-                      ? 'text-[#86C8FF] hover:text-white'
-                      : 'text-[#55625D] hover:text-[#2A5D84]'
-                  }`}
-                >
-                  <span>写真出典: Wikipedia</span>
-                  <ExternalLink className="w-3 h-3 shrink-0" />
-                </a>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4 shrink-0 opacity-80" />
-              <span>
-                <strong className="font-bold">出典:</strong> {item.source}
-              </span>
-            </div>
-            {item.sourceUrl && /^https?:\/\//i.test(item.sourceUrl) && (
-              <a
-                href={item.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`inline-flex items-center gap-1 text-xs font-bold underline underline-offset-2 whitespace-nowrap shrink-0 transition-colors ${
-                  isSpace
-                    ? 'text-[#86C8FF] hover:text-white'
-                    : 'text-[#2A5D84] hover:text-[#1D4F91]'
-                }`}
-              >
-                <span>出典URL</span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-              </a>
-            )}
-          </div>
-        )}
+        {/* 出典の文には重さが書いてあるので、よそうモードでは答えを見るまで出さない */}
+        {showAnswer && <ItemDetails item={item} className="min-w-0 flex-1 basis-60" />}
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 ml-auto">
           <a
             href={buildGoogleSearchUrl(item.plainName)}
             target="_blank"

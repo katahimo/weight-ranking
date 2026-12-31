@@ -5,6 +5,7 @@ import type { RankedEntry, RankingSortOrder } from '../types';
 import type { EmbeddedImage } from '../utils/embedImages';
 import { type RankingScope, layoutDigits, rankingTitleRuby } from '../utils/rankingView';
 import { type DigitParts, formatWeightCompactRuby } from '../utils/weightMath';
+import { ItemDetails } from './ItemDetails';
 import { RubyText } from './RubyText';
 
 export interface RankingSheetProps {
@@ -56,8 +57,11 @@ export const RANKING_SHEET_CSS = `
 .sheet .bar span.point { margin-left: ${POINT_GAP}px; position: relative; }
 .sheet .bar span.point::before { content: ""; position: absolute; left: -7px; bottom: 0; width: 5px; height: 5px; border-radius: 50%; background: #1E2A26; }
 @media screen and (max-width: 600px) { .sheet .bar span { color: transparent; } }
-.sheet .source { font-size: 9px; line-height: 1.5; color: #6B7772; overflow-wrap: anywhere; }
-.sheet .source a { color: inherit; }
+.sheet .item-details { font-size: 11px; line-height: 1.9; color: #55625D; overflow-wrap: anywhere; }
+.sheet .item-details summary { cursor: pointer; }
+.sheet .item-details p { margin: 2px 0 0; }
+.sheet .item-details a { color: inherit; }
+@media print { .sheet .item-details:not([open]), .sheet .item-details summary { display: none; } }
 `;
 
 /** 白黒で印刷しても読めるよう、数字は淡い地に濃い色で刷り、棒の長さは枠線でも示す */
@@ -164,15 +168,7 @@ export const RankingSheet: React.FC<RankingSheetProps> = ({
                     anchor={isLightest ? 'left' : 'right'}
                   />
                 )}
-                <div className="source">
-                  出典: {item.source}
-                  {image?.creditUrl && (
-                    <>
-                      {' ／ '}
-                      <a href={image.creditUrl}>写真のもとのページ</a>
-                    </>
-                  )}
-                </div>
+                <ItemDetails item={item} photoCreditUrl={image?.creditUrl} />
               </div>
             </li>
           );

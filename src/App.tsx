@@ -772,7 +772,7 @@ export default function App() {
       </main>
 
       <footer className="max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 pt-2 text-xs text-[#55625D] flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-        <span>重さのデータは出典つきの辞書から表示します。辞書にないものは AI が推定します。</span>
+        <span>重さのデータは辞書から表示します。辞書にないものは AI が推定します。出典は「くわしい説明」にあります。</span>
         <a
           href="https://katahimo.com/"
           className="font-bold text-[#245E4F] underline-offset-2 hover:underline"
