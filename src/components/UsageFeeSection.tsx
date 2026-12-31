@@ -1,6 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 
 export const COMMERCE_DISCLOSURE_URL = 'https://katahimo.com/tokushoho/';
+export const USAGE_FEE_PAGE_URL = 'https://katahimo.com/kensaku-ai/';
 
 const API_PRICING_URL = 'https://cloud.google.com/vertex-ai/generative-ai/pricing';
 
@@ -10,11 +11,11 @@ interface UsageFee {
   paymentUrl: string | null;
 }
 
-/** 金額を変えるときは、特定商取引法に基づく表記(katahimo-site の portfolio/tokushoho/)も直す */
+/** 金額かリンクを変えるときは、katahimo-site の portfolio/kensaku-ai/ と portfolio/tokushoho/ も直す */
 const USAGE_FEES: UsageFee[] = [
-  { yen: 100, paymentUrl: null },
-  { yen: 300, paymentUrl: null },
-  { yen: 500, paymentUrl: null },
+  { yen: 100, paymentUrl: 'https://buy.stripe.com/aFabITgL75MFeyz55tbZe00' },
+  { yen: 300, paymentUrl: 'https://buy.stripe.com/4gM6ozeCZ1wp9ef2XlbZe01' },
+  { yen: 500, paymentUrl: 'https://buy.stripe.com/cNi9AL7ax0slbmnfK7bZe02' },
 ];
 
 export function UsageFeeSection() {
