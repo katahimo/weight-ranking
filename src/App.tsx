@@ -548,11 +548,17 @@ export default function App() {
     return dictionary.some((d) => normalizeJapaneseQuery(d.plainName) === norm);
   }, [selectedEntry, dictionary]);
 
+  const fitToScreen = isFullscreen && activeTab === 'lesson';
+
   return (
-    <div className="min-h-screen text-[#1E2A26] flex flex-col">
+    <div
+      className={`min-h-screen text-[#1E2A26] flex flex-col fit:h-dvh fit:min-h-0 fit:overflow-hidden ${
+        fitToScreen ? 'fit-screen' : ''
+      }`}
+    >
       {/* Top Bar Contract: 3 clean zones separated by gap-8 */}
       <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-sm border-b border-[#D5E0DB]">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8">
+        <div className="max-w-[1380px] fit:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
@@ -628,7 +634,7 @@ export default function App() {
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-6 flex flex-col gap-5">
+      <main className="flex-1 max-w-[1380px] fit:max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-6 fit:py-3 flex flex-col gap-5 fit:gap-3 fit:min-h-0">
         {noticeMessage && (
           <div
             role="status"
@@ -710,9 +716,10 @@ export default function App() {
             </div>
 
             {/* Two-Zone Classroom Sandbox Layout (65% Stage / 35% Ranking Board) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch flex-1">
-              <div className="lg:col-span-8 flex flex-col">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch flex-1 fit:min-h-0 fit:grid-rows-[minmax(0,1fr)]">
+              <div className="lg:col-span-8 flex flex-col fit:min-h-0">
                 <ItemStage
+                  fitToScreen={fitToScreen}
                   item={selectedEntry?.item ?? null}
                   rank={selectedRank}
                   totalRanked={sortedRanking.length}
@@ -735,7 +742,7 @@ export default function App() {
                 />
               </div>
 
-              <div className="lg:col-span-4 flex flex-col">
+              <div className="lg:col-span-4 flex flex-col fit:min-h-0">
                 <RankingBoard
                   entries={sortedRanking}
                   activeScope={rankingScope}
@@ -772,7 +779,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 pt-2 text-xs text-[#55625D] flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+      <footer className="max-w-[1380px] fit:max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 pt-2 fit:pb-2 fit:pt-0 text-xs text-[#55625D] flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
         <span>重さのデータは出典つきの辞書から表示します。辞書にないものは AI が推定します。</span>
         <span className="flex flex-wrap gap-x-4 gap-y-1">
           <a

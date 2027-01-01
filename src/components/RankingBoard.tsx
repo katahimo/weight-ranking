@@ -135,9 +135,9 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
   const barPalette = isLightestMode ? LIGHT_BAR_COLORS : HEAVY_BAR_COLORS;
 
   return (
-    <aside className="rounded-2xl border-2 border-[#D5E0DB] bg-white flex flex-col overflow-hidden h-full min-h-[520px]">
+    <aside className="rounded-2xl border-2 border-[#D5E0DB] bg-white flex flex-col overflow-hidden h-full min-h-[520px] fit:min-h-0">
       {/* Header, Sort Mode Switch & Category Scope Filter */}
-      <div className="p-4 border-b border-[#E3ECE7] bg-[#FAFCFB] flex flex-col gap-3">
+      <div className="p-4 fit:py-3 border-b border-[#E3ECE7] bg-[#FAFCFB] flex flex-col gap-3 fit:gap-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Trophy
@@ -234,7 +234,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
       </div>
 
       {/* Unified Ranking + Staircase Bar Chart Body */}
-      <div className="flex-1 overflow-y-auto p-3 max-h-[540px]">
+      <div className="flex-1 overflow-y-auto p-3 max-h-[540px] fit:max-h-none fit:min-h-0">
         {visibleEntries.length === 0 ? (
           <div className="h-full min-h-[240px] flex flex-col items-center justify-center text-center px-5 py-8 text-[#55625D] gap-3">
             <div className="text-4xl" aria-hidden="true">⚖️</div>
@@ -479,12 +479,12 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 fit:xl:grid-cols-4 fit:xl:gap-1.5">
             <button
               type="button"
               onClick={onPrint}
               disabled={visibleEntries.length === 0 || isPreparingSheet}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:border-[#245E4F] hover:text-[#245E4F] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 fit:xl:px-1 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:border-[#245E4F] hover:text-[#245E4F] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
             >
               <Printer className="w-3.5 h-3.5 shrink-0" />
               <span>印刷</span>
@@ -493,7 +493,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
               type="button"
               onClick={onExport}
               disabled={entries.length === 0 || isPreparingSheet}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:border-[#2A5D84] hover:text-[#2A5D84] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 fit:xl:px-1 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:border-[#2A5D84] hover:text-[#2A5D84] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span>書き出し</span>
@@ -501,7 +501,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:border-[#2E7A4E] hover:text-[#2E7A4E] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 fit:xl:px-1 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#1E2A26] hover:border-[#2E7A4E] hover:text-[#2E7A4E] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Upload className="w-3.5 h-3.5 shrink-0" />
               <span>読み込み</span>
@@ -510,7 +510,7 @@ export const RankingBoard: React.FC<RankingBoardProps> = ({
               type="button"
               onClick={() => setConfirmClear(true)}
               disabled={entries.length === 0}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#9E2530] hover:border-[#C8323C] hover:bg-[#FBEDEE] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 fit:xl:px-1 rounded-xl bg-white border border-[#B7C8C1] text-xs font-bold text-[#9E2530] hover:border-[#C8323C] hover:bg-[#FBEDEE] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
             >
               <Trash2 className="w-3.5 h-3.5 shrink-0" />
               <span>クリア</span>
