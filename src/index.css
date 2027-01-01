@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* 全画面モードの 2 列表示。ページをスクロールさせず、1 画面に収めるときだけ効かせる */
+@custom-variant fit {
+  @media (min-width: 1024px) {
+    &:is(.fit-screen, .fit-screen *) {
+      @slot;
+    }
+  }
+}
+
 /*
  * 配色: 算数ノート(方眼紙と罫線)を地にし、操作色は katahimo.com と同じ葉緑、
  * 記録更新の印は山吹、答えの数字は先生の赤ペン色にする。
