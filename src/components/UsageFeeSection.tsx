@@ -64,7 +64,7 @@ export function UsageFeeSection() {
       )}
       {payable.length > 0 && (
         <p>
-          カード番号は、決済会社 Stripe の画面に直接入力します。かたひもには届きません。
+          カード、Apple Pay、Google Pay のどれでも、お支払いは決済会社 Stripe の画面で行います。カード番号やパスワードは、運営者には届きません。
           <a
             href={PAYMENT_SAFETY_URL}
             target="_blank"
