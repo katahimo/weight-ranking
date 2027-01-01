@@ -2,6 +2,7 @@ import { ExternalLink } from 'lucide-react';
 
 export const COMMERCE_DISCLOSURE_URL = 'https://katahimo.com/tokushoho/';
 export const USAGE_FEE_PAGE_URL = 'https://katahimo.com/kensaku-ai/';
+const PAYMENT_SAFETY_URL = `${USAGE_FEE_PAGE_URL}#safe`;
 
 const API_PRICING_URL = 'https://cloud.google.com/vertex-ai/generative-ai/pricing';
 
@@ -60,6 +61,19 @@ export function UsageFeeSection() {
             </a>
           ))}
         </div>
+      )}
+      {payable.length > 0 && (
+        <p>
+          カード番号は、決済会社 Stripe の画面に直接入力します。かたひもには届きません。
+          <a
+            href={PAYMENT_SAFETY_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="font-bold text-accent-ink underline underline-offset-2"
+          >
+            支払い画面と安全対策の説明
+          </a>
+        </p>
       )}
       <p>
         <a
