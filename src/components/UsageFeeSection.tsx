@@ -17,6 +17,7 @@ const USAGE_FEES: UsageFee[] = [
   { yen: 100, paymentUrl: 'https://buy.stripe.com/aFabITgL75MFeyz55tbZe00' },
   { yen: 300, paymentUrl: 'https://buy.stripe.com/4gM6ozeCZ1wp9ef2XlbZe01' },
   { yen: 500, paymentUrl: 'https://buy.stripe.com/cNi9AL7ax0slbmnfK7bZe02' },
+  { yen: 1000, paymentUrl: 'https://buy.stripe.com/3cI28j0M94IB9ef69xbZe03' },
 ];
 
 export function UsageFeeSection() {
