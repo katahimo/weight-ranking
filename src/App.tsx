@@ -788,10 +788,10 @@ export default function App() {
             特定商取引法に基づく表記
           </a>
           <a
-            href="https://katahimo.com/"
+            href="https://yubisaki.katahimo.com/"
             className="font-bold text-[#245E4F] underline-offset-2 hover:underline"
           >
-            制作: かたひも
+            ゆびさき理科室
           </a>
         </span>
       </footer>
